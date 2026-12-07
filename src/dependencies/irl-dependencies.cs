@@ -62,6 +62,15 @@ internal sealed partial class LabDependencies
         .WithBindMount(Settings.Irl.DataPath("TRAILKEEPR_UPLOADS", "../services-data/system/trailkeepr/uploads"), "/app/uploads")
         .WaitFor(TrailkeeprDb));
 
+    public IResourceBuilder<ContainerResource> DawarichDb => Once(() => Add("dawarich-db", "imresamu/postgis", "17-3.5")
+        .WithEnvironment("POSTGRES_DB", "dawarich")
+        .WithEnvironment("POSTGRES_USER", "dawarich")
+        .WithEnvironment("POSTGRES_PASSWORD", Settings.Secret("DAWARICH_DB_PASSWORD"))
+        .WithBindMount(Settings.Irl.DataPath("DAWARICH_DB_DATA", "../services-data/system/dawarich/postgres"), "/var/lib/postgresql/data")
+        .WithHealthcheck(PgIsReady));
+
+    public IResourceBuilder<ContainerResource> DawarichRedis => Once(() => Redis("dawarich-redis", Settings.Irl.DataPath("DAWARICH_REDIS_DATA", "../services-data/system/dawarich/redis")));
+
     public IResourceBuilder<ContainerResource> AdventurelogDb => Once(() => Add("adventurelog-db", "imresamu/postgis", "16-3.5")
         .WithEnvironment("POSTGRES_DB", "adventurelog")
         .WithEnvironment("POSTGRES_USER", "adventure")
