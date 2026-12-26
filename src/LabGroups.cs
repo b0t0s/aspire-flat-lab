@@ -216,7 +216,7 @@ internal static class LabGroups
             return CommandResults.Success();
         }
 
-        var node = builder.AddResource(new LabGroupResource(group.ToString().ToLowerInvariant()))
+        var node = builder.AddResource(new LabGroupResource($"{group.ToString().ToLowerInvariant()}-group"))
             .ExcludeFromManifest()
             .WithIconName("Folder")
             .WithInitialState(new CustomResourceSnapshot

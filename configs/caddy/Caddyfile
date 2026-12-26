@@ -22,19 +22,9 @@
         reverse_proxy adventures:3000
     }
 
-    @affine host affine.{$LAB_DOMAIN}
-    handle @affine {
-        reverse_proxy affine:3010
-    }
-
     @aliases host aliases.{$LAB_DOMAIN}
     handle @aliases {
         reverse_proxy aliases:80
-    }
-
-    @analytics host analytics.{$LAB_DOMAIN} stats.{$LAB_DOMAIN}
-    handle @analytics {
-        reverse_proxy analytics:8000
     }
 
     @archive host archive.{$LAB_DOMAIN}
@@ -48,7 +38,6 @@
     handle @shell-history {
         reverse_proxy shell-history:8888
     }
-
 
     @sonic host sonic.{$LAB_DOMAIN}
     handle @sonic {
@@ -70,15 +59,9 @@
         reverse_proxy books:5000
     }
 
-
     @budget host budget.{$LAB_DOMAIN}
     handle @budget {
         reverse_proxy budget:5006
-    }
-
-    @caddyui host caddyui.{$LAB_DOMAIN}
-    handle @caddyui {
-        reverse_proxy cpm:8501
     }
 
     @watch host watch.{$LAB_DOMAIN}
@@ -91,16 +74,6 @@
         reverse_proxy chat:80
     }
 
-    @clips host clips.{$LAB_DOMAIN}
-    handle @clips {
-        reverse_proxy cliparr:7171
-    }
-
-    @diagrams host diagrams.{$LAB_DOMAIN}
-    handle @diagrams {
-        reverse_proxy diagrams:80
-    }
-
     @campaigns host campaigns.{$LAB_DOMAIN}
     handle @campaigns {
         reverse_proxy campaigns:3000
@@ -109,18 +82,6 @@
     @documents host documents.{$LAB_DOMAIN}
     handle @documents {
         reverse_proxy documents:8000
-    }
-
-    @cloud host cloud.{$LAB_DOMAIN}
-    handle @cloud {
-        # Seafile requires the original Host header and HTTPS protocol for CSRF
-        reverse_proxy cloud:80 {
-            header_up Host {host}
-            header_up X-Real-IP {remote_host}
-            header_up X-Forwarded-For {remote_host}
-            header_up X-Forwarded-Proto https
-            header_up X-Forwarded-Host {host}
-        }
     }
 
     @converter host convert.{$LAB_DOMAIN} converter.{$LAB_DOMAIN}
@@ -133,36 +94,6 @@
         reverse_proxy host.docker.internal:19000
     }
 
-    @dashboards host dashboards.{$LAB_DOMAIN}
-    handle @dashboards {
-        reverse_proxy excalidash:8080
-    }
-
-    @degoog host degoog.{$LAB_DOMAIN}
-    handle @degoog {
-        reverse_proxy degoog:4444
-    }
-
-    @dev-tools host dev-tools.{$LAB_DOMAIN}
-    handle @dev-tools {
-        reverse_proxy dev-tools:3000
-    }
-
-    @dockflare host dockflare.{$LAB_DOMAIN}
-    handle @dockflare {
-        reverse_proxy dockflare:5000
-    }
-
-    @dev-notes host dev-notes.{$LAB_DOMAIN}
-    handle @dev-notes {
-        reverse_proxy dev-notes:3000
-    }
-
-    @docs2 host docs2.{$LAB_DOMAIN}
-    handle @docs2 {
-        reverse_proxy docs2:8000
-    }
-
     @pdf host pdf.{$LAB_DOMAIN}
     handle @pdf {
         reverse_proxy pdf:8080
@@ -171,11 +102,6 @@
     @signature host signature.{$LAB_DOMAIN}
     handle @signature {
         reverse_proxy signature:3000
-    }
-
-    @familytree host familytree.{$LAB_DOMAIN}
-    handle @familytree {
-        reverse_proxy familytree:80
     }
 
     @favourites host favourites.{$LAB_DOMAIN}
@@ -203,20 +129,6 @@
         reverse_proxy flows:1880
     }
 
-    @forum host forum.{$LAB_DOMAIN}
-    # Both path AND host must match: without the host clause, /api/* on every subdomain
-    # (homepage, dashboard, ...) would be routed here to forum:8536 and 502.
-    @forum_api {
-        path /api/* /api/v3/* /pictrs/* /inbox* /site_outbox* /nodeinfo* /.well-known/*
-        host forum.{$LAB_DOMAIN}
-    }
-    handle @forum_api {
-        reverse_proxy forum:8536
-    }
-    handle @forum {
-        reverse_proxy forum-ui:1234
-    }
-
     @gallery host gallery.{$LAB_DOMAIN}
     handle @gallery {
         reverse_proxy gallery:80
@@ -225,16 +137,6 @@
     @genealogy host genealogy.{$LAB_DOMAIN}
     handle @genealogy {
         reverse_proxy genealogy:5000
-    }
-
-    @shortener host shortener.{$LAB_DOMAIN}
-    handle @shortener {
-        reverse_proxy shortener:3000
-    }
-
-    @control host control.{$LAB_DOMAIN}
-    handle @control {
-        reverse_proxy olivetin:1337
     }
 
     @gravity host gravity.{$LAB_DOMAIN}
@@ -276,24 +178,9 @@
         reverse_proxy agent:9119
     }
 
-    @household host household.{$LAB_DOMAIN}
-    handle @household {
-        reverse_proxy household:80
-    }
-
     @ide host ide.{$LAB_DOMAIN}
     handle @ide {
         reverse_proxy ide:8443
-    }
-
-    @canvas host canvas.{$LAB_DOMAIN}
-    handle @canvas {
-        reverse_proxy canvas:3000
-    }
-
-    @immich host photos.{$LAB_DOMAIN} immich.{$LAB_DOMAIN}
-    handle @immich {
-        reverse_proxy immich-server:2283
     }
 
     @indexer host indexer.{$LAB_DOMAIN}
@@ -301,19 +188,9 @@
         reverse_proxy indexer:9696
     }
 
-    @inventory host inventory.{$LAB_DOMAIN}
-    handle @inventory {
-        reverse_proxy inventory:7745
-    }
-
     @irc host irc.{$LAB_DOMAIN}
     handle @irc {
         reverse_proxy irc:9000
-    }
-
-    @cabinet host cabinet.{$LAB_DOMAIN}
-    handle @cabinet {
-        reverse_proxy cabinet:3000
     }
 
     @kept host kept.{$LAB_DOMAIN}
@@ -326,19 +203,9 @@
         reverse_proxy invoicing:80
     }
 
-    @languard host languard.{$LAB_DOMAIN}
-    handle @languard {
-        reverse_proxy host.docker.internal:8080
-    }
-
     @lidarr host lidarr.{$LAB_DOMAIN}
     handle @lidarr {
         reverse_proxy indexer-music:8686
-    }
-
-    @browser host browser.{$LAB_DOMAIN}
-    handle @browser {
-        reverse_proxy browser:9222
     }
 
     @llm host llm.{$LAB_DOMAIN}
@@ -351,50 +218,9 @@
         reverse_proxy host.docker.internal:8095
     }
 
-    @network host network.{$LAB_DOMAIN}
-    handle @network {
-        reverse_proxy host.docker.internal:20211
-    }
-
     @locations host locations.{$LAB_DOMAIN}
     handle @locations {
         reverse_proxy locations:3000
-    }
-
-    @matrix host matrix.{$LAB_DOMAIN} element.{$LAB_DOMAIN}
-    handle @matrix {
-        @synapse path /_matrix/* /_synapse/client/*
-        handle @synapse {
-            reverse_proxy matrix-server:8008
-        }
-        handle {
-            reverse_proxy matrix:80
-        }
-    }
-
-    @meals host meals.{$LAB_DOMAIN} recipes.{$LAB_DOMAIN}
-    handle @meals {
-        reverse_proxy meals:9000
-    }
-
-    @medical host medical.{$LAB_DOMAIN} emr.{$LAB_DOMAIN}
-    handle @medical {
-        reverse_proxy medical:443 {
-            transport http {
-                tls_insecure_skip_verify
-            }
-        }
-    }
-
-    @health-records host health-records.{$LAB_DOMAIN}
-    handle @health-records {
-        reverse_proxy health-records:8000
-    }
-
-
-    @metrics host metrics.{$LAB_DOMAIN} beszel.{$LAB_DOMAIN}
-    handle @metrics {
-        reverse_proxy metrics:8090
     }
 
     @monitor host monitor.{$LAB_DOMAIN}
@@ -405,24 +231,6 @@
     @music host music.{$LAB_DOMAIN}
     handle @music {
         reverse_proxy music:4533
-    }
-
-    @news host news.{$LAB_DOMAIN}
-    handle @news {
-        reverse_proxy news:4000
-    }
-
-    @reading host reading.{$LAB_DOMAIN}
-    handle @reading {
-        reverse_proxy reading:8080
-    }
-
-    @notes host notes.{$LAB_DOMAIN}
-    handle @notes {
-        reverse_proxy notes:6806 {
-            header_up Host {host}
-            flush_interval -1
-        }
     }
 
     @notifications host notifications.{$LAB_DOMAIN}
@@ -445,11 +253,6 @@
         reverse_proxy panel:8000
     }
 
-    @teampass host teampass.{$LAB_DOMAIN}
-    handle @teampass {
-        reverse_proxy teampass:80
-    }
-
     @passwords host passwords.{$LAB_DOMAIN}
     handle @passwords {
         reverse_proxy passwords:80
@@ -458,11 +261,6 @@
     @paste host paste.{$LAB_DOMAIN}
     handle @paste {
         reverse_proxy paste:8080
-    }
-
-    @perplexica host perplexica.{$LAB_DOMAIN}
-    handle @perplexica {
-        reverse_proxy perplexica:3000
     }
 
     @phonebook host phonebook.{$LAB_DOMAIN}
@@ -508,19 +306,9 @@
         }
     }
 
-    @rack host rack.{$LAB_DOMAIN}
-    handle @rack {
-        reverse_proxy rackdaddy-frontend:80
-    }
-
     @radarr host radarr.{$LAB_DOMAIN}
     handle @radarr {
         reverse_proxy indexer-films:7878
-    }
-
-    @reddit host reddit.{$LAB_DOMAIN}
-    handle @reddit {
-        reverse_proxy reddit:8080
     }
 
     @registry host registry.{$LAB_DOMAIN}
@@ -551,19 +339,9 @@
         }
     }
 
-    @simplex host simplex.{$LAB_DOMAIN}
-    handle @simplex {
-        reverse_proxy simplex:5223
-    }
-
     @soulseek host soulseek.{$LAB_DOMAIN}
     handle @soulseek {
         reverse_proxy soulseek:5030
-    }
-
-    @speed host speed.{$LAB_DOMAIN}
-    handle @speed {
-        reverse_proxy speed:5216
     }
 
     @secrets host secrets.{$LAB_DOMAIN}
@@ -626,11 +404,6 @@
         reverse_proxy terminal:8080
     }
 
-    @timesheet host timesheet.{$LAB_DOMAIN}
-    handle @timesheet {
-        reverse_proxy timesheet:80
-    }
-
     @toolbox host tools.{$LAB_DOMAIN} toolbox.{$LAB_DOMAIN}
     handle @toolbox {
         reverse_proxy toolbox:80
@@ -639,11 +412,6 @@
     @torrent host torrent.{$LAB_DOMAIN}
     handle @torrent {
         reverse_proxy torrent:8080
-    }
-
-    @tracker host tracker.{$LAB_DOMAIN}
-    handle @tracker {
-        reverse_proxy tracker:8000
     }
 
     @trades host trades.{$LAB_DOMAIN}
@@ -676,19 +444,9 @@
         reverse_proxy webcheck:3000
     }
 
-    @whiteboard host whiteboard.{$LAB_DOMAIN}
-    handle @whiteboard {
-        reverse_proxy whiteboard:80
-    }
-
     @whois host whois.{$LAB_DOMAIN}
     handle @whois {
         reverse_proxy whois:8043
-    }
-
-    @wiki host wiki.{$LAB_DOMAIN}
-    handle @wiki {
-        reverse_proxy wiki:80
     }
 
     @wol host wol.{$LAB_DOMAIN}
@@ -728,23 +486,6 @@
         reverse_proxy drive:80
     }
 
-    @opencloud host opencloud.{$LAB_DOMAIN}
-    handle @opencloud {
-        reverse_proxy opencloud:9200
-    }
-
-    @oxicloud host oxicloud.{$LAB_DOMAIN}
-    handle @oxicloud {
-        reverse_proxy oxicloud:8086
-    }
-
-    @sync host sync.{$LAB_DOMAIN}
-    handle @sync {
-        reverse_proxy sync:8384 {
-            header_up Host {upstream_hostport}
-        }
-    }
-
     @joplin-sync host joplin-sync.{$LAB_DOMAIN}
     handle @joplin-sync {
         reverse_proxy joplin-sync:22300
@@ -753,11 +494,6 @@
     @outliner host outliner.{$LAB_DOMAIN}
     handle @outliner {
         reverse_proxy outliner:8080
-    }
-
-    @obsidian-sync host obsidian-sync.{$LAB_DOMAIN}
-    handle @obsidian-sync {
-        reverse_proxy obsidian-sync:5984
     }
 
     @backup host backup.{$LAB_DOMAIN}
@@ -800,19 +536,9 @@
         reverse_proxy crate:9765
     }
 
-    @text host text.{$LAB_DOMAIN}
-    handle @text {
-        reverse_proxy text:80
-    }
-
     @netcheck host netcheck.{$LAB_DOMAIN}
     handle @netcheck {
         reverse_proxy netcheck:7575
-    }
-
-    @ssh host ssh.{$LAB_DOMAIN}
-    handle @ssh {
-        reverse_proxy ssh:5000
     }
 
     import /etc/caddy/apps/*.caddy
