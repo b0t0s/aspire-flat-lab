@@ -6,49 +6,6 @@ x-logging: &lab-logging
     max-file: "2"
 
 services:
-  zerotier-init:
-    logging: *lab-logging
-    image: alpine:latest
-    container_name: zerotier-init
-    restart: "no"
-    volumes:
-    - ${ZEROTIER_DATA_PATH:-../services-data/system/zerotier}:/var/lib/zerotier-one
-    entrypoint: /bin/sh
-    command:
-    - -c
-    - |
-      if [ ! -f /var/lib/zerotier-one/local.conf ]; then
-        echo "Configuring zerotier-one to listen on all interfaces..."
-        printf '{"settings":{"tcpListenAddress":"0.0.0.0:9993"}}\n' > /var/lib/zerotier-one/local.conf
-        echo "local.conf written."
-      else
-        echo "local.conf already exists. Skipping."
-      fi
-
-  zerotier:
-    logging: *lab-logging
-    build:
-      context: ./src/containers/zerotier
-      dockerfile: Dockerfile
-    container_name: zerotier
-    restart: unless-stopped
-    labels:
-    - glance.hide=true
-    cap_add:
-    - NET_ADMIN
-    - SYS_ADMIN
-    devices:
-    - /dev/net/tun
-    volumes:
-    - ${ZEROTIER_DATA_PATH:-../services-data/system/zerotier}:/var/lib/zerotier-one
-    environment:
-    - ZEROTIER_NETWORK_ID=${ZEROTIER_NETWORK_ID:?set ZEROTIER_NETWORK_ID in .env}
-    networks:
-    - flat_lab_net
-    depends_on:
-      zerotier-init:
-        condition: service_completed_successfully
-
   caddy:
     logging: *lab-logging
     labels:

@@ -118,7 +118,7 @@ for key in \
   fi
 done
 missing=()
-for key in LAB_DOMAIN CLOUDFLARE_DNS_TOKEN ZEROTIER_NETWORK_ID SEAFILE_ADMIN_EMAIL; do
+for key in LAB_DOMAIN CLOUDFLARE_DNS_TOKEN SEAFILE_ADMIN_EMAIL; do
   [[ -n "$(env_get "$key")" ]] || missing+=("$key")
 done
 (( ${#missing[@]} == 0 )) || die "fill these in .env first: ${missing[*]}"

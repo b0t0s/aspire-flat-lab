@@ -29,7 +29,7 @@
 #:include src/extensions/secret-services.cs
 #:include src/extensions/smarthome-services.cs
 
-// Infra (caddy, zerotier, homepage, adguard, home-assistant, ...) lives in docker-compose.yml so it survives restarts of this app stack.
+// Infra (caddy, homepage, adguard, home-assistant, ...) lives in docker-compose.yml so it survives restarts of this app stack.
 
 using apphost.cs.src;
 
