@@ -5,6 +5,21 @@ internal static class SmartHomeServices
 {
     public static void AddSmartHomeServices(this IDistributedApplicationBuilder builder,  LabDependencies dependencies, EnvironmentSettings settings)
     {
+        _ = builder.AddContainer("changedetection", "dgtlmoon/changedetection.io", "latest")
+            .WithContainerName("watch")
+            .WithDefaultMode(LabMode.Off)
+            .WithBindMount(settings.SmartHome.DataPath("CHANGEDETECTION_DATA", "../services-data/system/changedetection"), "/datastore")
+            .WithLabPort(5000, "changedetection")
+            .WithHomepage("Infrastructure", "ChangeDetection", "mdi-monitor-dashboard", "Page change detector", $"https://watch.{settings.Shared.DuckDnsDomain}")
+            .WithHomepageWidget("changedetectionio", "http://watch:5000", key: HomepageVar("CHANGEDETECTION_WIDGET_KEY"));
+
+        _ = builder.AddContainer("nodered", "nodered/node-red", "latest")
+            .WithContainerName("flows")
+            .WithDefaultMode(LabMode.Off)
+            .WithBindMount(settings.SmartHome.DataPath("NODERED_DATA", "../services-data/system/nodered"), "/data")
+            .WithLabPort(1880, "nodered")
+            .WithHomepage("Household", "Flows", "mdi-sitemap", "Automation flows", $"https://flows.{settings.Shared.DuckDnsDomain}");
+
         _ = builder.AddContainer("ntfy", "binwiederhier/ntfy", "latest")
             .WithContainerName("notifications")
             .WithDefaultMode(LabMode.Manual)

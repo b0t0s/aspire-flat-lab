@@ -6,6 +6,17 @@ internal static class ChatServices
 {
     public static void AddChatServices(this IDistributedApplicationBuilder builder, LabDependencies dependencies, EnvironmentSettings settings)
     {
+        _ = builder.AddContainer("open-webui", "ghcr.io/open-webui/open-webui", "main")
+            .WithContainerName("llm")
+            .WithDefaultMode(LabMode.Manual)
+            .WithEnvironment("TZ", settings.Shared.TimeZone)
+            .WithEnvironment("ENABLE_SIGNUP", "True")
+            .WithEnvironment("OLLAMA_BASE_URL", "http://ollama:11434")
+            .WithBindMount(settings.Chat.DataPath("OPEN_WEBUI_DATA", "../services-data/system/open-webui"), "/app/backend/data")
+            .WithEndpoint(10007, 8080, name: "open-webui")
+            .WaitFor(dependencies.Ollama)
+            .WithHomepage("Development", "LLM", "mdi-robot", "Chat with local AI models", href: $"https://llm.{settings.Shared.DuckDnsDomain}");
+
         var hermesDataPath = settings.Chat.DataPath("HERMES_DATA_PATH", "../services-data/system/hermes");
         var hermesWorkspacePath = settings.Chat.DataPath("HERMES_WORKSPACE_PATH", "../services-data/public/agents_workspace");
         var hermesPublicPath = settings.Chat.DataPath("HERMES_PUBLIC_PATH", "../services-data/public");
@@ -51,28 +62,55 @@ internal static class ChatServices
             .WithLabPort(3000, "pingvin-share")
             .WithHomepage("Messaging", "Sharing", "mdi-share-variant", "Send large files by link", href: $"https://sharing.{settings.Shared.DuckDnsDomain}");
 
-        _ = builder.AddContainer("smp-server", "simplexchat/smp-server", "latest")
-            .WithContainerName("simplex")
-            .WithDefaultMode(LabMode.Off)
-            .WithEnvironment("ADDR", settings.Chat.Value("SMP_SERVER_ADDR", settings.Shared.DuckDnsDomain))
-            .WithEnvironment("PASS", settings.Secret("SMP_SERVER_PASS", SecretKind.Manual))
-            .WithBindMount(settings.Chat.DataPath("SMP_SERVER_CONFIG", "../services-data/system/smp-server/config"), "/etc/opt/simplex")
-            .WithBindMount(settings.Chat.DataPath("SMP_SERVER_LOGS", "../services-data/system/smp-server/logs"), "/var/opt/simplex")
-            .WithPublishedPort(5223, 5223)
-            .WithHomepage("Messaging", "SimpleX", "mdi-lock", "SimpleX message relay", href: $"https://simplex.{settings.Shared.DuckDnsDomain}");
+        // XMPP
+        _ = builder.AddDockerfile("conversejs", builder.RepoPath("src/containers/xmpp-web"), "Dockerfile")
+            .WithContainerName("xmpp")
+            .WithDefaultMode(LabMode.Manual)
+            .WithEnvironment("XMPP_DOMAIN", settings.Shared.DuckDnsDomain)
+            .WithEnvironment("XMPP_WS_URL", settings.Chat.Value("XMPP_WS_URL", $"wss://xmpp.{settings.Shared.DuckDnsDomain}/ws"))
+            .WithEnvironment("XMPP_BOSH_URL", settings.Chat.Value("XMPP_BOSH_URL", $"https://xmpp.{settings.Shared.DuckDnsDomain}/bosh"))
+            .WithLabPort(80, "conversejs")
+            .WithHomepage("Messaging", "XMPP", "mdi-chat", href: $"https://xmpp.{settings.Shared.DuckDnsDomain}");
 
-        _ = builder.AddContainer("continuwuity", "forgejo.ellis.link/continuwuation/continuwuity", "latest")
-            .WithContainerName("matrix-server")
-            .WithDefaultMode(LabMode.Off)
-            .WithEnvironment("CONTINUWUITY_SERVER_NAME", settings.Shared.DuckDnsDomain)
-            .WithEnvironment("CONTINUWUITY_DATABASE_PATH", "/var/lib/continuwuity")
-            .WithEnvironment("CONTINUWUITY_ADDRESS", "0.0.0.0")
-            .WithEnvironment("CONTINUWUITY_PORT", "8008")
-            .WithEnvironment("CONTINUWUITY_ALLOW_REGISTRATION", "true")
-            .WithEnvironment("CONTINUWUITY_REGISTRATION_TOKEN", settings.Secret("CONTINUWUITY_REGISTRATION_TOKEN"))
-            .WithBindMount(settings.Chat.DataPath("CONTINUWUITY_DATA", "../services-data/system/continuwuity"), "/var/lib/continuwuity")
-            .WithLabPort(8008, "continuwuity")
-            .WithHomepage("Messaging", "Matrix", "mdi-server-network", "Matrix chat server", $"https://matrix.{settings.Shared.DuckDnsDomain}");
+        _ = builder.AddContainer("xmpp-ejabberd", "ghcr.io/processone/ejabberd", "latest")
+            .WithContainerName("xmpp-server")
+            .WithDefaultMode(LabMode.Manual)
+            .WithEnvironment("EJABBERD_MACRO_HOST", settings.Shared.DuckDnsDomain)
+            .WithEnvironment("EJABBERD_MACRO_ADMIN", $"admin@{settings.Shared.DuckDnsDomain}")
+            .WithEnvironment("REGISTER_ADMIN_PASSWORD", settings.Secret("EJABBERD_ADMIN_PASSWORD"))
+            .WithEnvironment("XMPP_DOMAIN", settings.Shared.DuckDnsDomain)
+            .WithBindMount(settings.Chat.DataPath("EJABBERD_DATA", "../services-data/system/ejabberd"), "/opt/ejabberd/database")
+            .WithConfigFile("configs/ejabberd/ejabberd.yml", "/opt/ejabberd/conf/ejabberd.yml", settings.Chat.DataPath("EJABBERD_CONFIG", "../services-data/system/ejabberd/conf/ejabberd.yml"))
+            .WithEndpoint(5222, 5222, name: "xmpp-client")
+            .WithEndpoint(5223, 5223, name: "xmpp-client-tls")
+            .WithEndpoint(5269, 5269, name: "xmpp-s2s")
+            .WithLabPort(5280, "xmpp-http")
+            .WithLab(lab => lab.Hostname = $"xmpp.{settings.Shared.DuckDnsDomain}")
+            .WithHomepage("Messaging", "XMPP", "mdi-server-network", "SERVER", $"https://xmpp.{settings.Shared.DuckDnsDomain}");
+
+        var snikketDataPath = settings.Chat.DataPath("SNIKKET_DATA_PATH", "../services-data/system/snikket");
+        var snikketAcmePath = Path.Combine(snikketDataPath, "acme-challenge");
+        IResourceBuilder<ContainerResource> Snikket(string name, string image)
+        {
+            return builder.AddContainer(name, image, "stable")
+                .WithContainerName(name)
+                .WithDefaultMode(LabMode.Off)
+                .WithHostNetwork()
+                .WithSnikketSettings(settings)
+                .WithBindMount(snikketDataPath, "/snikket");
+        }
+
+        _ = Snikket("snikket-server", "snikket/snikket-server");
+        _ = Snikket("snikket-proxy", "snikket/snikket-web-proxy")
+            .WithBindMount(snikketAcmePath, "/var/www/html/.well-known/acme-challenge");
+        _ = Snikket("snikket-certs", "snikket/snikket-cert-manager")
+            .WithBindMount(snikketAcmePath, "/var/www/.well-known/acme-challenge");
+
+        _ = builder.AddContainer("snikket-portal", "snikket/snikket-web-portal", "stable")
+            .WithContainerName("chat")
+            .WithDefaultMode(LabMode.Manual)
+            .WithSnikketSettings(settings)
+            .WithHomepage("Messaging", "Portal", "mdi-chat", "XMPP chat accounts", href: $"https://chat.{settings.Shared.DuckDnsDomain}");
 
         // IRC
         var ergochat = builder.AddContainer("ergochat", "ghcr.io/ergochat/ergo", "latest")
@@ -94,6 +132,7 @@ internal static class ChatServices
             .WaitFor(ergochat)
             .WithHomepage("Messaging", "IRC", "mdi-chat", "IRC in the browser", href: $"https://irc.{settings.Shared.DuckDnsDomain}");
 
+        // EMAIL
         _ = builder.AddContainer("stalwart", "stalwartlabs/stalwart", "v1")
             .WithContainerName("mail")
             .WithDefaultMode(LabMode.Off)
@@ -112,4 +151,11 @@ internal static class ChatServices
             .WithLabPort(80, "email-signature")
             .WithHomepage("Messaging", "Email signature", "mdi-email-edit", "Email signature generator", $"https://letterhead.{settings.Shared.DuckDnsDomain}");
     }
+
+    public static IResourceBuilder<ContainerResource> WithSnikketSettings(this IResourceBuilder<ContainerResource> resource, EnvironmentSettings settings)
+    {
+        return resource.WithEnvironment("SNIKKET_DOMAIN", settings.Chat.Value("SNIKKET_DOMAIN", $"chat.{settings.Shared.DuckDnsDomain}"))
+            .WithEnvironment("SNIKKET_ADMIN_EMAIL", settings.Chat.Value("SNIKKET_ADMIN_EMAIL", $"admin@{settings.Shared.DuckDnsDomain}"));
+    }
+
 }

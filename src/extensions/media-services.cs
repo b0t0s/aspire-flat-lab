@@ -64,52 +64,6 @@ internal static class MediaServices
             .WithHomepage("Media", "Indexer", "mdi-magnify", "Torrent indexers", $"https://indexer.{settings.Shared.DuckDnsDomain}")
             .WithHomepageWidget("prowlarr", "http://indexer:9696", key: HomepageVar("PROWLARR_WIDGET_KEY"));
 
-        _ = builder.AddContainer("ryot", "ignisda/ryot", "v10")
-            .WithContainerName("tracker")
-            .WithDefaultMode(LabMode.Off)
-            .WithEnvironment("DATABASE_URL", ReferenceExpression.Create($"postgres://postgres:{settings.Secret("RYOT_DB_PASSWORD")}@ryot-db:5432/postgres"))
-            .WithEnvironment("SERVER_ADMIN_ACCESS_TOKEN", settings.Secret("RYOT_ADMIN_TOKEN", SecretKind.LongPassword))
-            .WithLabPort(8000, "ryot")
-            .WaitFor(dependencies.RyotDb)
-            .WithHomepage("Media", "Ryot", "mdi-book-multiple", "Media tracker", $"https://tracker.{settings.Shared.DuckDnsDomain}");
-
-        _ = builder.AddContainer("slskd", "slskd/slskd", "latest")
-            .WithContainerName("soulseek")
-            .WithDefaultMode(LabMode.Manual)
-            .WithEnvironment("SLSKD_NO_AUTH", "true")
-            .WithEnvironment("SLSKD_DOWNLOADS_DIR", "/music/_incoming")
-            .WithEnvironment("SLSKD_SLSK_USERNAME", settings.Media.Value("SLSKD_USERNAME"))
-            .WithEnvironment("SLSKD_SLSK_PASSWORD", settings.Secret("SLSKD_PASSWORD"))
-            .WithBindMount(settings.Media.DataPath("SLSKD_DATA", "../services-data/system/slskd"), "/app")
-            .WithBindMount(musicPath, "/music")
-            .WithLab(lab =>
-            {
-                lab.ExtraPorts.Add((5030, 5030, "tcp"));
-                lab.ExtraPorts.Add((50300, 50300, "tcp"));
-            })
-            .WithHomepage("Media", "Soulseek", "mdi-music-note-plus", "Soulseek file sharing", $"https://soulseek.{settings.Shared.DuckDnsDomain}");
-
-        _ = builder.AddContainer("sound-vault", "kanrim/sound-vault", "latest")
-            .WithContainerName("soundvault")
-            .WithDefaultMode(LabMode.Manual)
-            .WithEnvironment("NAVIDROME_USER", settings.Media.Value("SOUNDVAULT_NAVIDROME_USER"))
-            .WithEnvironment("NAVIDROME_PASS", settings.Secret("SOUNDVAULT_NAVIDROME_PASS"))
-            .WithEnvironment("NAVIDROME_URL", "http://navidrome:4533")
-            .WithEnvironment("SLSKD_URL", "http://soulseek:5030")
-            .WithEnvironment("SLSKD_API_KEY", settings.Media.Value("SOUNDVAULT_SLSKD_API_KEY"))
-            .WithBindMount(musicPath, "/music")
-            .WithLabPort(8080, "sound-vault")
-            .WithHomepage("Media", "Sound Vault", "mdi-music-box-multiple", "Music library tools", $"https://soundvault.{settings.Shared.DuckDnsDomain}");
-
-        _ = builder.AddContainer("music-assistant", "ghcr.io/music-assistant/server", "latest")
-            .WithContainerName("music-assistant")
-            .WithDefaultMode(LabMode.Off)
-            .WithEnvironment("LOG_LEVEL", "info")
-            .WithBindMount(settings.Media.DataPath("MUSIC_ASSISTANT_DATA", "../services-data/system/music-assistant"), "/data")
-            .WithBindMount(musicPath, "/media", isReadOnly: true)
-            .WithHostNetwork()
-            .WithHomepage("Media", "Music Assistant", "mdi-speaker", "Music library", $"https://music-assistant.{settings.Shared.DuckDnsDomain}");
-
         _ = builder.AddContainer("metube", "ghcr.io/alexta69/metube", "latest")
             .WithContainerName("ytdl")
             .WithDefaultMode(LabMode.Auto)
@@ -128,7 +82,7 @@ internal static class MediaServices
 
         _ = builder.AddContainer("pinchflat-ngx", "ghcr.io/thebadfella/pinchflat-ngx", "latest")
             .WithContainerName("youtube")
-            .WithDefaultMode(LabMode.Off)
+            .WithDefaultMode(LabMode.Manual)
             .WithEnvironment("TZ", settings.Shared.TimeZone)
             .WithBindMount(settings.Media.DataPath("PINCHFLAT_NGX_CONFIG", "../services-data/system/pinchflat-ngx/config"), "/config")
             .WithBindMount(settings.Media.DataPath("PINCHFLAT_NGX_DATA", "../services-data/public/videos/youtube"), "/downloads")
@@ -137,13 +91,41 @@ internal static class MediaServices
 
         _ = builder.AddContainer("piped-frontend", "1337kavin/piped-frontend", "latest")
             .WithContainerName("tube")
-            .WithDefaultMode(LabMode.Off)
+            .WithDefaultMode(LabMode.Manual)
             .WithEnvironment("BACKEND_HOSTNAME", $"piped-backend.{settings.Shared.DuckDnsDomain}")
             .WithEnvironment("HTTP_MODE", "https")
             .WithLabPort(80, "piped-frontend")
             .WaitFor(dependencies.PipedBackend)
             .WaitFor(dependencies.PipedProxy)
             .WithHomepage("Media", "Piped", "mdi-youtube", "Privacy YouTube frontend", $"https://tube.{settings.Shared.DuckDnsDomain}");
+
+        _ = builder.AddContainer("sound-vault", "kanrim/sound-vault", "latest")
+            .WithContainerName("soundvault")
+            .WithDefaultMode(LabMode.Manual)
+            .WithEnvironment("NAVIDROME_USER", settings.Media.Value("SOUNDVAULT_NAVIDROME_USER"))
+            .WithEnvironment("NAVIDROME_PASS", settings.Secret("SOUNDVAULT_NAVIDROME_PASS"))
+            .WithEnvironment("NAVIDROME_URL", "http://navidrome:4533")
+            .WithEnvironment("SLSKD_URL", "http://soulseek:5030")
+            .WithEnvironment("SLSKD_API_KEY", settings.Media.Value("SOUNDVAULT_SLSKD_API_KEY"))
+            .WithBindMount(musicPath, "/music")
+            .WithLabPort(8080, "sound-vault")
+            .WithHomepage("Media", "Sound Vault", "mdi-music-box-multiple", "Music library tools", $"https://soundvault.{settings.Shared.DuckDnsDomain}");
+
+        _ = builder.AddContainer("slskd", "slskd/slskd", "latest")
+            .WithContainerName("soulseek")
+            .WithDefaultMode(LabMode.Manual)
+            .WithEnvironment("SLSKD_NO_AUTH", "true")
+            .WithEnvironment("SLSKD_DOWNLOADS_DIR", "/music/_incoming")
+            .WithEnvironment("SLSKD_SLSK_USERNAME", settings.Media.Value("SLSKD_USERNAME"))
+            .WithEnvironment("SLSKD_SLSK_PASSWORD", settings.Secret("SLSKD_PASSWORD"))
+            .WithBindMount(settings.Media.DataPath("SLSKD_DATA", "../services-data/system/slskd"), "/app")
+            .WithBindMount(musicPath, "/music")
+            .WithLab(lab =>
+            {
+                lab.ExtraPorts.Add((5030, 5030, "tcp"));
+                lab.ExtraPorts.Add((50300, 50300, "tcp"));
+            })
+            .WithHomepage("Media", "Soulseek", "mdi-music-note-plus", "Soulseek file sharing", $"https://soulseek.{settings.Shared.DuckDnsDomain}");
 
         // Soulseek -> beets -> Navidrome. Login uses Navidrome accounts; set the Soulseek URL (http://soulseek:5030) in Settings on first use.
         _ = builder.AddContainer("soulbeet", "docccccc/soulbeet", "light")
@@ -159,8 +141,17 @@ internal static class MediaServices
             .WithLabPort(9765, "soulbeet")
             .WithHomepage("Media", "Find and Tag music", "mdi-music-note-plus", "Find, tag and file music", $"https://crate.{settings.Shared.DuckDnsDomain}");
 
+        _ = builder.AddContainer("music-assistant", "ghcr.io/music-assistant/server", "latest")
+            .WithContainerName("music-assistant")
+            .WithDefaultMode(LabMode.Off)
+            .WithEnvironment("LOG_LEVEL", "info")
+            .WithBindMount(settings.Media.DataPath("MUSIC_ASSISTANT_DATA", "../services-data/system/music-assistant"), "/data")
+            .WithBindMount(musicPath, "/media", isReadOnly: true)
+            .WithHostNetwork()
+            .WithHomepage("Media", "Music Assistant", "mdi-speaker", "Music library", $"https://music-assistant.{settings.Shared.DuckDnsDomain}");
+
         _ = dependencies.WithAudiomuse(builder.AddContainer("audiomuse-ai", "ghcr.io/neptunehub/audiomuse-ai", "latest")
-                .WithContainerName("sonic"), "flask")
+            .WithContainerName("sonic"), "flask")
             .WithDefaultMode(LabMode.Off)
             .WithLabPort(8000, "audiomuse-ai")
             .WaitFor(dependencies.AudiomuseDb)

@@ -125,7 +125,6 @@ internal static class EntertainmentServices
             .WithLabPort(80, "gravity")
             .WithHomepage("Entertainment", "Gravity", "mdi-space-invaders", "Solar system simulator", $"https://gravity.{settings.Shared.DuckDnsDomain}");
 
-        // Desktop Stellarium streamed to the browser (linuxserver Selkies base): full star catalogs, works offline.
         _ = builder.AddDockerfile("stellarium", builder.RepoPath("src/containers/stellarium"))
             .WithContainerName("sky")
             .WithDefaultMode(LabMode.Manual)
@@ -137,5 +136,36 @@ internal static class EntertainmentServices
             .WithLab(lab => lab.ShmSize = "1gb")
             .WithLabPort(3000, "stellarium")
             .WithHomepage("Entertainment", "Sky", "mdi-star-shooting", "Stellarium planetarium", $"https://sky.{settings.Shared.DuckDnsDomain}");
+
+        _ = builder.AddContainer("calagopus", "ghcr.io/calagopus/panel", "aio")
+            .WithContainerName("panel")
+            .WithDefaultMode(LabMode.Off)
+            .WithEnvironment("TZ", settings.Shared.TimeZone)
+            .WithEnvironment("REDIS_URL", "redis://calagopus-redis")
+            .WithEnvironment("DATABASE_URL", ReferenceExpression.Create($"postgresql://panel:{settings.Secret("CALAGOPUS_DB_PASSWORD")}@calagopus-db/panel"))
+            .WithEnvironment("DATABASE_MIGRATE", "true")
+            .WithEnvironment("PORT", "8000")
+            .WithEnvironment("AIO_BASE_WINGS_CONFIGURATION", "/wings-config.yml")
+            .WithEnvironment("APP_DEBUG", "false")
+            .WithEnvironment("APP_LOG_DIRECTORY", "/var/log/calagopus")
+            .WithEnvironment("APP_PRIMARY", "true")
+            .WithEnvironment("APP_ENABLE_WINGS_PROXY", "true")
+            .WithEnvironment("APP_ENCRYPTION_KEY", settings.Secret("CALAGOPUS_APP_ENCRYPTION_KEY"))
+            .WithEnvironment("APP_USE_DECRYPTION_CACHE", "true")
+            .WithEnvironment("APP_USE_INTERNAL_CACHE", "true")
+            .WithBindMount(settings.Development.DataPath("CALAGOPUS_DATA", "../services-data/system/calagopus"), "/var/lib/calagopus")
+            .WithBindMount(settings.Development.DataPath("CALAGOPUS_LOGS", "../services-data/system/calagopus/logs"), "/var/log/calagopus")
+            .WithBindMount(settings.Development.DataPath("CALAGOPUS_WINGS_CONFIG", "../services-data/system/calagopus/wings-config.yml"), "/wings-config.yml")
+            .WithDockerSocket()
+            .WithBindMount("/var/lib/docker/containers/", "/var/lib/docker/containers/")
+            .WithBindMount(settings.Development.DataPath("CALAGOPUS_WINGS_ROOT", "../services-data/system/calagopus/wings"), "/var/lib/calagopus-wings/")
+            .WithBindMount(settings.Development.DataPath("CALAGOPUS_WINGS_LOGS", "../services-data/system/calagopus/wings/logs"), "/var/log/calagopus-wings/")
+            .WithBindMount("/etc/calagopus-wings/", "/etc/calagopus-wings/")
+            .WithLab(lab => lab.ExtraPorts.Add((10031, 2022, "tcp")))
+            .WithLabPort(8000, "calagopus")
+            .WaitFor(dependencies.CalagopusDb)
+            .WaitFor(dependencies.CalagopusRedis)
+            .WithHomepage("Development", "Game Panel", "mdi-gamepad-variant", "Calagopus game server panel", $"https://panel.{settings.Shared.DuckDnsDomain}");
+
     }
 }

@@ -44,4 +44,5 @@ internal sealed partial class LabDependencies
         .WithLabPort(8536, "lemmy")
         .WithLab(lab => lab.PortGroup = "Messaging")
         .WaitFor(LemmyDb));
+
 }
