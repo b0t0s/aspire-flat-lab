@@ -107,18 +107,15 @@ if [[ ! -f "$ENV_FILE" ]]; then
   echo "created .env from .env.example"
 fi
 for key in \
-  SEARXNG_SECRET SEAFILE_DB_ROOT_PASS SEAFILE_ADMIN_PASS DASHBOARD__FRONTEND__BROWSERTOKEN \
-  DOCKFLARE_INTERNAL_BOOTSTRAP_SECRET LANGUARD_SECRET_KEY HOMELABLE_SECRET_KEY \
-  HOMELABLE_MCP_API_KEY HOMELABLE_MCP_SERVICE_KEY SCANOPY_DB_PASSWORD \
-  KEPT_SECRET_KEY KEPT_AUTH_SECRET KEPT_DB_SUPERUSER_PASSWORD \
-  RACKDADDY_DB_PASSWORD RACKDADDY_AUTH_SECRET; do
+  SEARXNG_SECRET DASHBOARD__FRONTEND__BROWSERTOKEN SCANOPY_DB_PASSWORD \
+  KEPT_SECRET_KEY KEPT_AUTH_SECRET KEPT_DB_SUPERUSER_PASSWORD; do
   if [[ -z "$(env_get "$key")" ]]; then
     env_set "$key" "$(random_secret 32)"
     echo "generated $key"
   fi
 done
 missing=()
-for key in LAB_DOMAIN CLOUDFLARE_DNS_TOKEN SEAFILE_ADMIN_EMAIL; do
+for key in LAB_DOMAIN CLOUDFLARE_DNS_TOKEN; do
   [[ -n "$(env_get "$key")" ]] || missing+=("$key")
 done
 (( ${#missing[@]} == 0 )) || die "fill these in .env first: ${missing[*]}"
