@@ -98,13 +98,15 @@
   },
   "Messaging": {
     "continuwuity/continuwuity": 0,
+    "conversejs/conversejs": 8,
     "email-signature/email-signature": 7,
     "ergochat/irc-web": 2,
     "irc-ergochat/irc-web": 4,
     "irc-thelounge/thelounge": 5,
     "pingvin-share/pingvin-share": 3,
     "stalwart/stalwart-web": 1,
-    "thelounge/thelounge": 6
+    "thelounge/thelounge": 6,
+    "xmpp-ejabberd/xmpp-http": 9
   },
   "Secrets": {
     "aliasvault/aliasvault": 8,

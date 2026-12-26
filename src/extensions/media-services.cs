@@ -74,31 +74,6 @@ internal static class MediaServices
             .WithDockerExecCommand("update-yt-dlp", "Update yt-dlp", "pip install --upgrade pip && pip install --upgrade yt-dlp && yt-dlp --version")
             .WithHomepage("Media", "YT-DL", "mdi-youtube", "Youtube downloader", $"https://ytdl.{settings.Shared.LabDomain}");
 
-        _ = builder.AddContainer("ytdlp-web-player", "matszwe02/ytdlp_web_player", "stable")
-            .WithContainerName("ytdl-player")
-            .WithDefaultMode(LabMode.Manual)
-            .WithLabPort(5000, "ytdlp-web-player")
-            .WithHomepage("Media", "YT player", "mdi-play-box", "ytdlp web player", $"https://ytdl-player.{settings.Shared.LabDomain}");
-
-        _ = builder.AddContainer("pinchflat-ngx", "ghcr.io/thebadfella/pinchflat-ngx", "latest")
-            .WithContainerName("youtube")
-            .WithDefaultMode(LabMode.Manual)
-            .WithEnvironment("TZ", settings.Shared.TimeZone)
-            .WithBindMount(settings.Media.DataPath("PINCHFLAT_NGX_CONFIG", "../services-data/system/pinchflat-ngx/config"), "/config")
-            .WithBindMount(settings.Media.DataPath("PINCHFLAT_NGX_DATA", "../services-data/public/videos/youtube"), "/downloads")
-            .WithLabPort(8945, "pinchflat-ngx")
-            .WithHomepage("Media", "YouTube", "mdi-youtube", "Pinchflat-NGX media manager", $"https://youtube.{settings.Shared.LabDomain}");
-
-        _ = builder.AddContainer("piped-frontend", "1337kavin/piped-frontend", "latest")
-            .WithContainerName("tube")
-            .WithDefaultMode(LabMode.Manual)
-            .WithEnvironment("BACKEND_HOSTNAME", $"piped-backend.{settings.Shared.LabDomain}")
-            .WithEnvironment("HTTP_MODE", "https")
-            .WithLabPort(80, "piped-frontend")
-            .WaitFor(dependencies.PipedBackend)
-            .WaitFor(dependencies.PipedProxy)
-            .WithHomepage("Media", "Piped", "mdi-youtube", "Privacy YouTube frontend", $"https://tube.{settings.Shared.LabDomain}");
-
         _ = builder.AddContainer("sound-vault", "kanrim/sound-vault", "latest")
             .WithContainerName("soundvault")
             .WithDefaultMode(LabMode.Manual)
