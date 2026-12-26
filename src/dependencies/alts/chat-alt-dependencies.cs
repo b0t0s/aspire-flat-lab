@@ -28,7 +28,7 @@ internal sealed partial class LabDependencies
         .WithBindMount(Path.Combine(Settings.Chat.DataPath("LEMMY_PROJECT_DATA", "../services-data/system/lemmy-project"), "pictrs"), "/mnt")
         .WithLab(lab => lab.User = "991:991"));
 
-    public IResourceBuilder<ContainerResource> Lemmy => Once(() => Builder.AddContainer("lemmy", "dessalines/lemmy", "0.19.21")
+    public IResourceBuilder<ContainerResource> Lemmy => Once(() => Builder.AddContainer("lemmy", "dessalines/lemmy", "0.19.22")
         .WithContainerName("forum")
         .WithContainerNetworkAlias("lemmy")
         .WithEnvironment("LEMMY_DATABASE_URL", ReferenceExpression.Create($"postgres://lemmy:{Settings.Secret("LEMMY_DB_PASSWORD")}@lemmy-db:5432/lemmy"))

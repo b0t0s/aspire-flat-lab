@@ -73,7 +73,7 @@ internal static class ChatAltServices
 
         // Forum
 
-        var lemmyUi = builder.AddContainer("lemmy-project-ui", "dessalines/lemmy-ui", "0.19.21")
+        var lemmyUi = builder.AddContainer("lemmy-project-ui", "dessalines/lemmy-ui", "0.19.22")
             .WithContainerName("forum-ui")
             .WithContainerNetworkAlias("lemmy-ui")
             .WithEnvironment("LEMMY_UI_LEMMY_INTERNAL_HOST", "forum:8536")
@@ -130,7 +130,7 @@ internal static class ChatAltServices
             return value.Replace("'", "''");
         }
 
-        _ = builder.AddContainer("synapse", "matrixdotorg/synapse", "v1.165.0")
+        _ = builder.AddContainer("synapse", "matrixdotorg/synapse", "v1.167.0")
             .WithContainerName("matrix-server")
             .WithEnvironment("SYNAPSE_CONFIG_PATH", "/config/homeserver.yaml")
             .WithConfigTemplate("configs/synapse/homeserver.yaml.template", "/config", "homeserver.yaml", variables, Yaml, synapseUid)

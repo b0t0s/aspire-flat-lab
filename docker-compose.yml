@@ -255,7 +255,7 @@ services:
     - homepage.href=https://files.${DUCKDNS_DOMAIN:-localhost}
     - homepage.widget.type=filebrowser
     - homepage.widget.url=http://files:80
-    image: gtstef/filebrowser:2.0.2-stable
+    image: gtstef/filebrowser:2.1.0-stable
     container_name: files
     restart: unless-stopped
     environment:
@@ -444,7 +444,7 @@ services:
     - homepage.name=Kept
     - homepage.icon=mdi-book-multiple
     - homepage.href=https://kept.${DUCKDNS_DOMAIN:-localhost}
-    image: ghcr.io/keptinventory/kept:1.14.7
+    image: ghcr.io/keptinventory/kept:1.14.15
     container_name: kept
     restart: unless-stopped
     read_only: true
@@ -502,7 +502,7 @@ services:
     logging: *lab-logging
     labels:
     - glance.hide=true
-    image: ghcr.io/keptinventory/kept:1.14.7
+    image: ghcr.io/keptinventory/kept:1.14.15
     container_name: kept-bootstrap
     restart: "no"
     entrypoint: ["kept"]
@@ -532,7 +532,7 @@ services:
     logging: *lab-logging
     labels:
     - glance.hide=true
-    image: ghcr.io/keptinventory/kept:1.14.7
+    image: ghcr.io/keptinventory/kept:1.14.15
     container_name: kept-migrate
     restart: "no"
     entrypoint: ["kept"]

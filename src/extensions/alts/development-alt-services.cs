@@ -123,7 +123,7 @@ internal static class DevelopmentAltServices
             .WithLabPort(80, "kimai")
             .WithHomepage("Development", "Kimai", "mdi-clock-outline", "Invoicing", $"https://invoicing.{settings.Shared.DuckDnsDomain}");
 
-        _ = builder.AddContainer("plausible", "ghcr.io/plausible/community-edition", "v3.0.1")
+        _ = builder.AddContainer("plausible", "ghcr.io/plausible/community-edition", "v3.2.2")
             .WithContainerName("analytics")
             .WithArgs("sh", "-c", "/entrypoint.sh db createdb && /entrypoint.sh db migrate && /entrypoint.sh run")
             .WithEnvironment("BASE_URL", $"https://analytics.{settings.Shared.DuckDnsDomain}")

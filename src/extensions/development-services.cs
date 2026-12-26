@@ -15,7 +15,7 @@ internal static class DevelopmentServices
             .WithBindMount(appsDataPath, "/apps")
             .WithDockerSocket(isReadOnly: false);
 
-        _ = builder.AddContainer("zerobyte", "ghcr.io/nicotsx/zerobyte", "v0.44")
+        _ = builder.AddContainer("zerobyte", "ghcr.io/nicotsx/zerobyte", "v0.46")
             .WithContainerName("backup")
             .WithDefaultMode(LabMode.Manual)
             .WithEnvironment("TZ", settings.Shared.TimeZone)

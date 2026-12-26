@@ -92,7 +92,7 @@ internal static class IrlServices
             .WithHomepage("Household", "Subscriptions", "mdi-credit-card", "Subscriptions and renewals", href: $"https://subscriptions.{settings.Shared.DuckDnsDomain}")
             .WithHomepageWidget("wallos", "http://subscriptions:80", key: HomepageVar("WALLOS_WIDGET_KEY"));
 
-        _ = builder.AddContainer("resonand", "ghcr.io/resonand-app/resonand", "0.2.0")
+        _ = builder.AddContainer("resonand", "ghcr.io/resonand-app/resonand", "0.2.1")
             .WithContainerName("voices")
             .WithDefaultMode(LabMode.Manual)
             .WithEnvironment("RESONAND_SECRET_KEY", settings.Secret("RESONAND_SECRET_KEY", SecretKind.Hex32))
@@ -135,7 +135,7 @@ internal static class IrlServices
             .WaitFor(dependencies.MedikeepDb)
             .WithHomepage("Irl", "Medical records", "mdi-medical-bag", "Personal medical records", $"https://health-records.{settings.Shared.DuckDnsDomain}");
 
-        _ = builder.AddContainer("openemr", "openemr/openemr", "8.6.0")
+        _ = builder.AddContainer("openemr", "openemr/openemr", "8.7.0")
             .WithContainerName("medical")
             .WithDefaultMode(LabMode.Off)
             .WithEnvironment("MYSQL_HOST", "openemr-db")
