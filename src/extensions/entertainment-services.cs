@@ -34,11 +34,11 @@ internal static class EntertainmentServices
             .WithBindMount(settings.Entertainment.DataPath("DM_HERO_DATA", "../services-data/system/dm-hero/data"), "/app/data")
             .WithBindMount(settings.Entertainment.DataPath("DM_HERO_UPLOADS", "../services-data/system/dm-hero/uploads"), "/app/.output/public/uploads")
             .WithLabPort(3000, "dm-hero")
-            .WithHomepage("Entertainment", "DM Hero", "mdi-dice-d20", "D&D campaign manager", $"https://campaigns.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Entertainment", "DM Hero", "mdi-dice-d20", "D&D campaign manager", $"https://campaigns.{settings.Shared.LabDomain}");
 
         _ = dependencies.Rsshub
             .WithEndpoint(10004, 1200, name: "rsshub")
-            .WithHomepage("Infrastructure", "RSS Generator", "mdi-rss-box", href: $"https://rsshub.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Infrastructure", "RSS Generator", "mdi-rss-box", href: $"https://rsshub.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("miniflux", "miniflux/miniflux", "latest")
             .WithContainerName("feed")
@@ -46,7 +46,7 @@ internal static class EntertainmentServices
             .WithEnvironment("DATABASE_URL", ReferenceExpression.Create($"postgres://miniflux:{settings.Secret("MINIFLUX_DB_PASSWORD")}@miniflux-db:5432/miniflux?sslmode=disable"))
             .WithEnvironment("RUN_MIGRATIONS", "1")
             .WithEnvironment("LISTEN_ADDR", ":8080")
-            .WithEnvironment("BASE_URL", $"https://feed.{settings.Shared.DuckDnsDomain}")
+            .WithEnvironment("BASE_URL", $"https://feed.{settings.Shared.LabDomain}")
             .WithEnvironment("FETCHER_ALLOW_PRIVATE_NETWORKS", "1")
             .WithEnvironment("CREATE_ADMIN", "1")
             .WithEnvironment("ADMIN_USERNAME", settings.Secret("MINIFLUX_ADMIN_USER"))
@@ -54,7 +54,7 @@ internal static class EntertainmentServices
             .WithLabPort(8080, "miniflux")
             .WaitFor(dependencies.MinifluxDb)
             .WaitFor(dependencies.Rsshub)
-            .WithHomepage("Entertainment", "Feed", "si-feedly", "RSS reader", href: $"https://feed.{settings.Shared.DuckDnsDomain}")
+            .WithHomepage("Entertainment", "Feed", "si-feedly", "RSS reader", href: $"https://feed.{settings.Shared.LabDomain}")
             .WithHomepageWidget("miniflux", "http://feed:8080", key: HomepageVar("MINIFLUX_WIDGET_KEY"));
 
         _ = builder.AddContainer("navidrome", "deluan/navidrome", "latest")
@@ -67,7 +67,7 @@ internal static class EntertainmentServices
             .WithBindMount(settings.Entertainment.DataPath("NAVIDROME_DATA", "../services-data/system/navidrome"), "/data")
             .WithBindMount(settings.Entertainment.DataPath("NAVIDROME_MUSIC", "../services-data/public/music"), "/music", isReadOnly: false)
             .WithLabPort(4533, "navidrome")
-            .WithHomepage("Entertainment", "Music", "mdi-music", "Music streaming", href: $"https://music.{settings.Shared.DuckDnsDomain}")
+            .WithHomepage("Entertainment", "Music", "mdi-music", "Music streaming", href: $"https://music.{settings.Shared.LabDomain}")
             .WithHomepageWidget("navidrome", "http://music:4533",
                 username: HomepageVar("NAVIDROME_WIDGET_USER"),
                 token: HomepageVar("NAVIDROME_WIDGET_TOKEN"),
@@ -80,7 +80,7 @@ internal static class EntertainmentServices
             .WithBindMount(settings.Entertainment.DataPath("JELLYFIN_CACHE", "../services-data/system/jellyfin/cache"), "/cache")
             .WithBindMount(settings.Entertainment.DataPath("MEDIA_FOLDERS", "../services-data/public/movies"), "/media", isReadOnly: false)
             .WithLabPort(8096, "jellyfin")
-            .WithHomepage("Entertainment", "Videos", "mdi-play-circle", "Movies and series", href: $"https://videos.{settings.Shared.DuckDnsDomain}")
+            .WithHomepage("Entertainment", "Videos", "mdi-play-circle", "Movies and series", href: $"https://videos.{settings.Shared.LabDomain}")
             .WithHomepageWidget("jellyfin", "http://videos:8096", key: HomepageVar("JELLYFIN_WIDGET_KEY"));
 
         _ = builder.AddContainer("kavita", "jvmilazz0/kavita", "latest")
@@ -90,7 +90,7 @@ internal static class EntertainmentServices
             .WithBindMount(settings.Entertainment.DataPath("KAVITA_DATA", "../services-data/system/kavita"), "/kavita/config")
             .WithBindMount(settings.Entertainment.DataPath("KAVITA_LIBRARY", "../services-data/public/books"), "/books", isReadOnly: true)
             .WithLabPort(5000, "kavita")
-            .WithHomepage("Entertainment", "Books", "mdi-book-multiple", "Books reader", $"https://books.{settings.Shared.DuckDnsDomain}")
+            .WithHomepage("Entertainment", "Books", "mdi-book-multiple", "Books reader", $"https://books.{settings.Shared.LabDomain}")
             .WithHomepageWidget("kavita", "http://books:5000",
                 username: HomepageVar("KAVITA_WIDGET_USER"),
                 password: HomepageVar("KAVITA_WIDGET_PASSWORD"));
@@ -109,7 +109,7 @@ internal static class EntertainmentServices
             .WithBindMount(settings.Entertainment.DataPath("PHOTOVIEW_PHOTOS", "../services-data/public/photos"), "/photos/")
             .WithBindMount(settings.Entertainment.DataPath("PHOTOVIEW_CACHE", "../services-data/system/photoview/cache"), "/app/cache")
             .WithLabPort(80, "photoview")
-            .WithHomepage("Entertainment", "Gallery", "mdi-image-search", "Photo gallery", href: $"https://gallery.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Entertainment", "Gallery", "mdi-image-search", "Photo gallery", href: $"https://gallery.{settings.Shared.LabDomain}");
 
         _ = builder.AddDockerfile("solar-system", builder.RepoPath("src/containers/solar-system-map-builder"))
             .WithContainerName("solar")
@@ -117,13 +117,13 @@ internal static class EntertainmentServices
             .WithRepoMount("configs/solar-system", "/config", isReadOnly: true)
             .WithBindMount(settings.Entertainment.DataPath("SOLAR_SYSTEM_CACHE", "../services-data/system/solar-system"), "/cache")
             .WithLabPort(80, "solar-system")
-            .WithHomepage("Entertainment", "Solar map", "mdi-earth", "Live solar system, time travel and moments", $"https://solar.{settings.Shared.DuckDnsDomain}/");
+            .WithHomepage("Entertainment", "Solar map", "mdi-earth", "Live solar system, time travel and moments", $"https://solar.{settings.Shared.LabDomain}/");
 
         _ = builder.AddDockerfile("gravity", builder.RepoPath("src/containers/Gravity"), "Dockerfile", "runner")
             .WithContainerName("gravity")
             .WithDefaultMode(LabMode.Manual)
             .WithLabPort(80, "gravity")
-            .WithHomepage("Entertainment", "Gravity", "mdi-space-invaders", "Solar system simulator", $"https://gravity.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Entertainment", "Gravity", "mdi-space-invaders", "Solar system simulator", $"https://gravity.{settings.Shared.LabDomain}");
 
         _ = builder.AddDockerfile("stellarium", builder.RepoPath("src/containers/stellarium"))
             .WithContainerName("sky")
@@ -135,7 +135,7 @@ internal static class EntertainmentServices
             .WithBindMount(settings.Entertainment.DataPath("STELLARIUM_DATA", "../services-data/system/stellarium"), "/config")
             .WithLab(lab => lab.ShmSize = "1gb")
             .WithLabPort(3000, "stellarium")
-            .WithHomepage("Entertainment", "Sky", "mdi-star-shooting", "Stellarium planetarium", $"https://sky.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Entertainment", "Sky", "mdi-star-shooting", "Stellarium planetarium", $"https://sky.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("calagopus", "ghcr.io/calagopus/panel", "aio")
             .WithContainerName("panel")
@@ -165,7 +165,7 @@ internal static class EntertainmentServices
             .WithLabPort(8000, "calagopus")
             .WaitFor(dependencies.CalagopusDb)
             .WaitFor(dependencies.CalagopusRedis)
-            .WithHomepage("Development", "Game Panel", "mdi-gamepad-variant", "Calagopus game server panel", $"https://panel.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "Game Panel", "mdi-gamepad-variant", "Calagopus game server panel", $"https://panel.{settings.Shared.LabDomain}");
 
     }
 }

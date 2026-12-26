@@ -10,7 +10,7 @@ internal static class DevelopmentServices
             .WithContainerName("app-deployer")
             .WithDefaultMode(LabMode.Auto)
             .WithEnvironment("APP_DATA_ROOT", appsDataPath)
-            .WithEnvironment("LAB_DOMAIN", settings.Shared.DuckDnsDomain)
+            .WithEnvironment("LAB_DOMAIN", settings.Shared.LabDomain)
             .WithEnvironment("NTFY_URL", "http://notifications:80/lab-deploys")
             .WithBindMount(appsDataPath, "/apps")
             .WithDockerSocket(isReadOnly: false);
@@ -19,7 +19,7 @@ internal static class DevelopmentServices
             .WithContainerName("toolbox")
             .WithDefaultMode(LabMode.Auto)
             .WithLabPort(80, "it-tools")
-            .WithHomepage("Development", "Toolbox", "mdi-tools", "Developer utilities", href: $"https://tools.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "Toolbox", "mdi-tools", "Developer utilities", href: $"https://tools.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("atuin", "ghcr.io/atuinsh/atuin", "latest")
             .WithContainerName("shell-history")
@@ -31,20 +31,20 @@ internal static class DevelopmentServices
             .WithBindMount(settings.Development.DataPath("ATUIN_CONFIG", "../services-data/system/atuin/config"), "/config")
             .WithLabPort(8888, "atuin")
             .WaitFor(dependencies.AtuinDb)
-            .WithHomepage("Infrastructure", "Shell history", "mdi-console-line", "Shell history sync", $"https://shell-history.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Infrastructure", "Shell history", "mdi-console-line", "Shell history sync", $"https://shell-history.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("zerobyte", "ghcr.io/nicotsx/zerobyte", "v0.46")
             .WithContainerName("backup")
             .WithDefaultMode(LabMode.Manual)
             .WithEnvironment("TZ", settings.Shared.TimeZone)
-            .WithEnvironment("BASE_URL", $"https://backup.{settings.Shared.DuckDnsDomain}")
+            .WithEnvironment("BASE_URL", $"https://backup.{settings.Shared.LabDomain}")
             .WithEnvironment("APP_SECRET", settings.Secret("ZEROBYTE_APP_SECRET", SecretKind.Hex32))
             .WithBindMount(settings.SmartHome.DataPath("ZEROBYTE_DATA", "../services-data/system/zerobyte"), "/var/lib/zerobyte")
             .WithBindMount(settings.Shared.DataRoot, "/mydata/services-data", isReadOnly: true)
             .WithRepoMount(".env", "/mydata/flat-lab.env", isReadOnly: true)
             .WithBindMount(settings.SmartHome.DataPath("ZEROBYTE_REPOSITORIES", "../backups"), "/repositories")
             .WithLabPort(4096, "zerobyte")
-            .WithHomepage("Infrastructure", "Backups", "mdi-backup-restore", "Backups of services-data", $"https://backup.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Infrastructure", "Backups", "mdi-backup-restore", "Backups of services-data", $"https://backup.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("onedev", "1dev/server", "latest")
             .WithContainerName("projects")
@@ -53,7 +53,7 @@ internal static class DevelopmentServices
             .WithDockerSocket(isReadOnly: false)
             .WithLabPort(6610, "onedev-http")
             .WithLabPort(6611, "onedev-agent")
-            .WithHomepage("Development", "Projects", "mdi-git", "Git, issues and CI", href: $"https://projects.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "Projects", "mdi-git", "Git, issues and CI", href: $"https://projects.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("container-hub", "ghcr.io/eznix86/docker-registry-ui", "latest")
             .WithContainerName("registry")
@@ -61,7 +61,7 @@ internal static class DevelopmentServices
             .WithEnvironment("REGISTRY_URL", settings.Development.Value("REGISTRY_URL"))
             .WithEnvironment("REGISTRY_AUTH", settings.Development.Value("REGISTRY_AUTH"))
             .WithLabPort(3000, "container-hub")
-            .WithHomepage("Development", "Registry UI", "mdi-docker", "Container Hub", $"https://registry.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "Registry UI", "mdi-docker", "Container Hub", $"https://registry.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("opengist", "ghcr.io/thomiceli/opengist", "latest")
             .WithContainerName("snippets")
@@ -73,7 +73,7 @@ internal static class DevelopmentServices
             .WithBindMount(settings.Development.DataPath("OPENGIST_DATA", "../services-data/system/opengist"), "/opengist")
             .WithBindMount(settings.Development.DataPath("OPENGIST_REPOS", "../services-data/system/opengist-repos"), "/app/repositories")
             .WithLabPort(6157, "opengist")
-            .WithHomepage("Development", "Snippets", "mdi-source-repository", "Code snippets", href: $"https://snippets.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "Snippets", "mdi-source-repository", "Code snippets", href: $"https://snippets.{settings.Shared.LabDomain}");
 
         _ = builder.AddDockerfile("jupyter", builder.RepoPath("src/containers/jupyter"))
             .WithContainerName("notebooks")
@@ -89,7 +89,7 @@ internal static class DevelopmentServices
             .WithBindMount(settings.Shared.DataRoot + "/public", "/home/jovyan/public", isReadOnly: true)
             .WithLab(lab => lab.User = "root")
             .WithLabPort(8888, "jupyter")
-            .WithHomepage("Development", "JupyterLab", "si-jupyter", "Notebooks: Python, C#, F#, Lua, LaTeX", $"https://notebooks.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "JupyterLab", "si-jupyter", "Notebooks: Python, C#, F#, Lua, LaTeX", $"https://notebooks.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("convertx", "ghcr.io/c4illin/convertx", "latest")
             .WithContainerName("converter")
@@ -97,7 +97,7 @@ internal static class DevelopmentServices
             .WithEnvironment("JWT_SECRET", settings.Secret("CONVERTX_JWT_SECRET"))
             .WithBindMount(settings.Development.DataPath("CONVERTX_DATA", "../services-data/system/convertx"), "/app/data")
             .WithLabPort(3000, "convertx")
-            .WithHomepage("Development", "Converter", "mdi-file-convert", "Convert files between formats", href: $"https://convert.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "Converter", "mdi-file-convert", "Convert files between formats", href: $"https://convert.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("netronome", "ghcr.io/autobrr/netronome", "latest")
             .WithContainerName("netcheck")
@@ -106,7 +106,7 @@ internal static class DevelopmentServices
             .WithBindMount(settings.SmartHome.DataPath("NETRONOME_DATA", "../services-data/system/netronome"), "/data")
             .WithLab(lab => lab.User = $"{settings.Shared.Uid}:{settings.Shared.Gid}")
             .WithLabPort(7575, "netronome")
-            .WithHomepage("Infrastructure", "Network health", "mdi-speedometer-medium", "Speed tests and network health", $"https://netcheck.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Infrastructure", "Network health", "mdi-speedometer-medium", "Speed tests and network health", $"https://netcheck.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("code-server", "linuxserver/code-server", "latest")
             .WithContainerName("ide")
@@ -119,20 +119,20 @@ internal static class DevelopmentServices
             .WithBindMount(settings.Development.DataPath("CODESERVER_DATA", "../services-data/system/code-server/config"), "/config")
             .WithBindMount(settings.Development.DataPath("CODESERVER_PROJECTS", "../services-data/public"), "/projects")
             .WithLabPort(8443, "code-server")
-            .WithHomepage("Development", "IDE", "mdi-microsoft-visual-studio-code", "VS Code in the browser", href: $"https://code.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "IDE", "mdi-microsoft-visual-studio-code", "VS Code in the browser", href: $"https://code.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("obscura", "h4ckf0r0day/obscura", "latest")
             .WithContainerName("stealth-browser")
             .WithDefaultMode(LabMode.Off)
             .WithEnvironment("OBSCURA_CDP_TOKEN", settings.Secret("OBSCURA_CDP_TOKEN", SecretKind.Hex32))
             .WithLabPort(9222, "obscura")
-            .WithHomepage("Development", "Obscura", "mdi-incognito", "Stealth headless browser (CDP)", $"https://stealth-browser.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "Obscura", "mdi-incognito", "Stealth headless browser (CDP)", $"https://stealth-browser.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("web-check", "lissy93/web-check", "latest")
             .WithContainerName("webcheck")
             .WithDefaultMode(LabMode.Off)
             .WithLabPort(3000, "web-check")
-            .WithHomepage("Development", "Web Check", "mdi-shield-search", "Inspect any website", href: $"https://webcheck.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "Web Check", "mdi-shield-search", "Inspect any website", href: $"https://webcheck.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("usertour", "usertour/usertour", "latest")
             .WithContainerName("onboarding")
@@ -145,11 +145,11 @@ internal static class DevelopmentServices
             .WithEnvironment("NODE_ENV", "production")
             .WithEnvironment("EMAIL_AUTH_ENABLED", "true")
             .WithEnvironment("LOGIN_REDIRECT_URL", "/env/1/flows")
-            .WithEnvironment("USERTOUR_COOKIE_DOMAIN", settings.Shared.DuckDnsDomain)
+            .WithEnvironment("USERTOUR_COOKIE_DOMAIN", settings.Shared.LabDomain)
             .WithLabPort(80, "usertour")
             .WaitFor(dependencies.UsertourDb)
             .WaitFor(dependencies.UsertourRedis)
-            .WithHomepage("Development", "Usertour", "mdi-cursor-default-click-outline", "Onboarding flows", $"https://onboarding.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "Usertour", "mdi-cursor-default-click-outline", "Onboarding flows", $"https://onboarding.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("whois", "jinzeyang/whois", "latest")
             .WithContainerName("whois")
@@ -164,7 +164,7 @@ internal static class DevelopmentServices
             .WithEnvironment("WHOIS_MEMORY_CLEAN_INTERVAL", "300")
             .WithEnvironment("WHOIS_AUTH_KEYS", settings.Secret("WHOIS_API_KEY"))
             .WithLabPort(8043, "whois")
-            .WithHomepage("Development", "Whois", "mdi-account-search", "WHOIS lookup", $"https://whois.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "Whois", "mdi-account-search", "WHOIS lookup", $"https://whois.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("super-productivity", "ghcr.io/super-productivity/supersync", "latest")
             .WithContainerName("tasks")
@@ -176,11 +176,11 @@ internal static class DevelopmentServices
             .WithEnvironment("JWT_SECRET", settings.Secret("SUPERPRODUCTIVITY_SYNC_SECRET"))
             .WithEnvironment("LOG_LEVEL", "info")
             .WithEnvironment("CORS_ENABLED", "true")
-            .WithEnvironment("CORS_ORIGINS", $"https://tasks.{settings.Shared.DuckDnsDomain}")
+            .WithEnvironment("CORS_ORIGINS", $"https://tasks.{settings.Shared.LabDomain}")
             .WithEnvironment("WEBAUTHN_RP_NAME", "Super Productivity")
             .WithBindMount(settings.Development.DataPath("SUPERPRODUCTIVITY_DATA", "../services-data/system/super-productivity"), "/data")
             .WithLabPort(1900, "super-productivity")
-            .WithHomepage("Development", "Super Productivity", "mdi-checkbox-marked-circle-outline", "Task tracker", $"https://tasks.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "Super Productivity", "mdi-checkbox-marked-circle-outline", "Task tracker", $"https://tasks.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("kimai", "kimai/kimai2", "latest")
             .WithContainerName("invoicing")
@@ -190,7 +190,7 @@ internal static class DevelopmentServices
             .WithEnvironment("DATABASE_URL", "sqlite:///%kernel.project_dir%/var/data/kimai.sqlite")
             .WithBindMount(settings.Development.DataPath("KIMAI_DATA", "../services-data/system/kimai"), "/opt/kimai/var")
             .WithLabPort(80, "kimai")
-            .WithHomepage("Development", "Kimai", "mdi-clock-outline", "Invoicing", $"https://invoicing.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "Kimai", "mdi-clock-outline", "Invoicing", $"https://invoicing.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("stirling-pdf", "stirlingtools/stirling-pdf", "latest")
             .WithContainerName("pdf")
@@ -207,7 +207,7 @@ internal static class DevelopmentServices
             .WithBindMount(settings.Development.DataPath("STIRLING_CUSTOM", "../services-data/system/stirling-pdf/customFiles"), "/customFiles")
             .WithBindMount(settings.Development.DataPath("STIRLING_LOGS", "../services-data/system/stirling-pdf/logs"), "/logs")
             .WithLabPort(8080, "stirling-pdf")
-            .WithHomepage("Development", "PDF", "mdi-file-pdf-box", "Edit, merge and convert PDFs", href: $"https://pdf.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "PDF", "mdi-file-pdf-box", "Edit, merge and convert PDFs", href: $"https://pdf.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("termix", "ghcr.io/termix-ssh/termix", "latest")
             .WithContainerName("terminal")
@@ -221,21 +221,7 @@ internal static class DevelopmentServices
             .WithBindMount(dependencies.TermixDataPath, "/termix-data")
             .WithLabPort(8080, "termix")
             .WaitFor(dependencies.Guacd)
-            .WithHomepage("Development", "SSH terminal", "mdi-console", "SSH and RDP in the browser", $"https://terminal.{settings.Shared.DuckDnsDomain}");
-
-        _ = builder.AddContainer("webssh", "ghcr.io/bifrost0x/webssh", "latest")
-            .WithContainerName("ssh")
-            .WithDefaultMode(LabMode.Off)
-            .WithEnvironment("DEPLOYMENT_PROFILE", "homelab")
-            .WithEnvironment("CORS_ORIGINS", $"https://ssh.{settings.Shared.DuckDnsDomain}")
-            .WithEnvironment("TRUSTED_PROXIES", "1")
-            .WithEnvironment("SESSION_COOKIE_SECURE", "true")
-            .WithEnvironment("BACKUP_TEMP_DIR", "/app/recovery")
-            .WithEnvironment("BACKUP_RECOVERY_DURABLE", "true")
-            .WithBindMount(settings.Development.DataPath("WEBSSH_DATA", "../services-data/system/webssh/data"), "/app/data")
-            .WithBindMount(settings.Development.DataPath("WEBSSH_RECOVERY", "../services-data/system/webssh/recovery"), "/app/recovery")
-            .WithLabPort(5000, "webssh")
-            .WithHomepage("Development", "Web SSH", "mdi-console-network", "SSH and SFTP workspace", $"https://ssh.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Development", "SSH terminal", "mdi-console", "SSH and RDP in the browser", $"https://terminal.{settings.Shared.LabDomain}");
 
     }
 }

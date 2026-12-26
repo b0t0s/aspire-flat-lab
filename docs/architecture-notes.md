@@ -24,9 +24,9 @@ See [services/zerotier.md](services/zerotier.md) for the per-rejection reason.
 
 ## Caddy as the Sole Ingress
 
-One Caddy container terminates TLS (DuckDNS DNS-01), applies headers, and reverse-proxies by host.
+One Caddy container terminates TLS (Cloudflare DNS-01), applies headers, and reverse-proxies by host.
 DNS-01 issues certificates without an inbound HTTP challenge, which is what keeps the one-open-port rule intact.
-The `*.{$DUCKDNS_DOMAIN}` site block is a single wildcard with named host matches; new services get a named match, never their own TLS.
+The `*.{$LAB_DOMAIN}` site block is a single wildcard with named host matches; new services get a named match, never their own TLS.
 Trade-off: Caddy down means all web access down; `restart: unless-stopped` plus a future second node is the answer.
 
 ## Two Layers as the System's Form

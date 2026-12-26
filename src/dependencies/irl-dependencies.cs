@@ -23,7 +23,7 @@ internal sealed partial class LabDependencies
         var data = Settings.Irl.DataPath("GRAMPS_DATA", "../services-data/system/gramps");
         container = container
             .WithEnvironment("GRAMPSWEB_TREE", "Family")
-            .WithEnvironment("GRAMPSWEB_BASE_URL", $"https://genealogy.{Settings.Shared.DuckDnsDomain}")
+            .WithEnvironment("GRAMPSWEB_BASE_URL", $"https://genealogy.{Settings.Shared.LabDomain}")
             .WithEnvironment("GRAMPSWEB_CELERY_CONFIG__broker_url", "redis://gramps-redis:6379/0")
             .WithEnvironment("GRAMPSWEB_CELERY_CONFIG__result_backend", "redis://gramps-redis:6379/0")
             .WithEnvironment("GRAMPSWEB_RATELIMIT_STORAGE_URI", "redis://gramps-redis:6379/1");

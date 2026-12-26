@@ -118,7 +118,7 @@ for key in \
   fi
 done
 missing=()
-for key in DUCKDNS_DOMAIN DUCKDNS_TOKEN ZEROTIER_NETWORK_ID SEAFILE_ADMIN_EMAIL; do
+for key in LAB_DOMAIN CLOUDFLARE_DNS_TOKEN ZEROTIER_NETWORK_ID SEAFILE_ADMIN_EMAIL; do
   [[ -n "$(env_get "$key")" ]] || missing+=("$key")
 done
 (( ${#missing[@]} == 0 )) || die "fill these in .env first: ${missing[*]}"
@@ -238,7 +238,7 @@ if (( APPS )); then
   step "health"
   for _ in $(seq 1 90); do
     if curl -fsS -o /dev/null http://localhost:19000; then
-      echo "dashboard: https://dashboard.$(env_get DUCKDNS_DOMAIN)  (login token: DASHBOARD__FRONTEND__BROWSERTOKEN in .env)"
+      echo "dashboard: https://dashboard.$(env_get LAB_DOMAIN)  (login token: DASHBOARD__FRONTEND__BROWSERTOKEN in .env)"
       break
     fi
     sleep 2
@@ -248,4 +248,4 @@ if (( APPS )); then
 fi
 
 step "done"
-echo "homepage: https://homepage.$(env_get DUCKDNS_DOMAIN)   ports: docs/ports.md"
+echo "homepage: https://homepage.$(env_get LAB_DOMAIN)   ports: docs/ports.md"

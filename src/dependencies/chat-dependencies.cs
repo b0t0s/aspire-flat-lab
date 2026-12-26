@@ -32,13 +32,13 @@ internal sealed partial class LabDependencies
         .WithContainerName("forum")
         .WithContainerNetworkAlias("lemmy")
         .WithEnvironment("LEMMY_DATABASE_URL", ReferenceExpression.Create($"postgres://lemmy:{Settings.Secret("LEMMY_DB_PASSWORD")}@lemmy-db:5432/lemmy"))
-        .WithEnvironment("LEMMY_HOSTNAME", $"forum.{Settings.Shared.DuckDnsDomain}")
+        .WithEnvironment("LEMMY_HOSTNAME", $"forum.{Settings.Shared.LabDomain}")
         .WithEnvironment("LEMMY_PORT", "8536")
         .WithEnvironment("LEMMY_CONFIG_LOCATION", "/config/config.hjson")
         .WithConfigTemplate("configs/lemmy/config.hjson.template", "/config", "config.hjson", new Dictionary<string, object>
         {
-            ["HOSTNAME"] = $"forum.{Settings.Shared.DuckDnsDomain}",
-            ["DOMAIN"] = Settings.Shared.DuckDnsDomain,
+            ["HOSTNAME"] = $"forum.{Settings.Shared.LabDomain}",
+            ["DOMAIN"] = Settings.Shared.LabDomain,
             ["PICTRS_API_KEY"] = Settings.Secret("LEMMY_PICTRS_API_KEY", aliases: "LEMMY_DB_PASSWORD"),
         }, escape: value => value.Replace("\\", "\\\\").Replace("\"", "\\\""))
         .WithLabPort(8536, "lemmy")

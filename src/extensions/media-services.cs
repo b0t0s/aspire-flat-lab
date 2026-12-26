@@ -22,7 +22,7 @@ internal static class MediaServices
             .WithBindMount(settings.Media.DataPath("DOWNLOADS_PATH", "../services-data/public/downloads"), "/downloads")
             .WithBindMount(settings.Media.DataPath("MEDIA_FOLDERS", "../services-data/public/movies"), "/movies")
             .WithLabPort(7878, "radarr")
-            .WithHomepage("Media", "Indexer Films", "mdi-movie", "Movies library", $"https://radarr.{settings.Shared.DuckDnsDomain}")
+            .WithHomepage("Media", "Indexer Films", "mdi-movie", "Movies library", $"https://radarr.{settings.Shared.LabDomain}")
             .WithHomepageWidget("radarr", "http://indexer-films:7878", key: HomepageVar("RADARR_WIDGET_KEY"));
 
         _ = LinuxServer("sonarr", "lscr.io/linuxserver/sonarr", "indexer-serials")
@@ -31,7 +31,7 @@ internal static class MediaServices
             .WithBindMount(settings.Media.DataPath("DOWNLOADS_PATH", "../services-data/public/downloads"), "/downloads")
             .WithBindMount(settings.Media.DataPath("MEDIA_FOLDERS", "../services-data/public/movies"), "/movies")
             .WithLabPort(8989, "sonarr")
-            .WithHomepage("Media", "Indexer Serials", "mdi-television", "Serials library", $"https://sonarr.{settings.Shared.DuckDnsDomain}")
+            .WithHomepage("Media", "Indexer Serials", "mdi-television", "Serials library", $"https://sonarr.{settings.Shared.LabDomain}")
             .WithHomepageWidget("sonarr", "http://indexer-serials:8989", key: HomepageVar("SONARR_WIDGET_KEY"));
 
         _ = LinuxServer("lidarr", "lscr.io/linuxserver/lidarr", "indexer-music")
@@ -40,7 +40,7 @@ internal static class MediaServices
             .WithBindMount(settings.Media.DataPath("NAVIDROME_MUSIC", "../services-data/public/music"), "/music")
             .WithBindMount(settings.Media.DataPath("DOWNLOADS_PATH", "../services-data/public/downloads"), "/downloads")
             .WithLabPort(8686, "lidarr")
-            .WithHomepage("Media", "Indexer Music", "mdi-album", "Music library", $"https://lidarr.{settings.Shared.DuckDnsDomain}")
+            .WithHomepage("Media", "Indexer Music", "mdi-album", "Music library", $"https://lidarr.{settings.Shared.LabDomain}")
             .WithHomepageWidget("lidarr", "http://indexer-music:8686", key: HomepageVar("LIDARR_WIDGET_KEY"));
 
         const int torrentPort = 6881;
@@ -53,7 +53,7 @@ internal static class MediaServices
             .WithLabPort(8080, "qbittorrent-web")
             .WithPublishedPort(torrentPort, torrentPort, "tcp")
             .WithPublishedPort(torrentPort, torrentPort, "udp")
-            .WithHomepage("Media", "Torrent", "mdi-magnet", "Torrent downloads", $"https://torrent.{settings.Shared.DuckDnsDomain}")
+            .WithHomepage("Media", "Torrent", "mdi-magnet", "Torrent downloads", $"https://torrent.{settings.Shared.LabDomain}")
             .WithHomepageWidget("qbittorrent", "http://torrent:8080", username: HomepageVar("QBITTORRENT_WIDGET_USER"), password: HomepageVar("QBITTORRENT_WIDGET_PASSWORD"));
 
         _ = LinuxServer("prowlarr", "lscr.io/linuxserver/prowlarr", "indexer")
@@ -61,7 +61,7 @@ internal static class MediaServices
             .WithBindMount(settings.Media.DataPath("PROWLARR_DATA", "../services-data/system/prowlarr"), "/config")
             .WithLabPort(9696, "prowlarr")
             .WaitFor(dependencies.Flaresolverr)
-            .WithHomepage("Media", "Indexer", "mdi-magnify", "Torrent indexers", $"https://indexer.{settings.Shared.DuckDnsDomain}")
+            .WithHomepage("Media", "Indexer", "mdi-magnify", "Torrent indexers", $"https://indexer.{settings.Shared.LabDomain}")
             .WithHomepageWidget("prowlarr", "http://indexer:9696", key: HomepageVar("PROWLARR_WIDGET_KEY"));
 
         _ = builder.AddContainer("metube", "ghcr.io/alexta69/metube", "latest")
@@ -72,13 +72,13 @@ internal static class MediaServices
             .WithLabPort(8081, "metube")
             .WithDns(settings.Shared.Dns1, settings.Shared.Dns2)
             .WithDockerExecCommand("update-yt-dlp", "Update yt-dlp", "pip install --upgrade pip && pip install --upgrade yt-dlp && yt-dlp --version")
-            .WithHomepage("Media", "YT-DL", "mdi-youtube", "Youtube downloader", $"https://ytdl.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Media", "YT-DL", "mdi-youtube", "Youtube downloader", $"https://ytdl.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("ytdlp-web-player", "matszwe02/ytdlp_web_player", "stable")
             .WithContainerName("ytdl-player")
             .WithDefaultMode(LabMode.Manual)
             .WithLabPort(5000, "ytdlp-web-player")
-            .WithHomepage("Media", "YT player", "mdi-play-box", "ytdlp web player", $"https://ytdl-player.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Media", "YT player", "mdi-play-box", "ytdlp web player", $"https://ytdl-player.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("pinchflat-ngx", "ghcr.io/thebadfella/pinchflat-ngx", "latest")
             .WithContainerName("youtube")
@@ -87,17 +87,17 @@ internal static class MediaServices
             .WithBindMount(settings.Media.DataPath("PINCHFLAT_NGX_CONFIG", "../services-data/system/pinchflat-ngx/config"), "/config")
             .WithBindMount(settings.Media.DataPath("PINCHFLAT_NGX_DATA", "../services-data/public/videos/youtube"), "/downloads")
             .WithLabPort(8945, "pinchflat-ngx")
-            .WithHomepage("Media", "YouTube", "mdi-youtube", "Pinchflat-NGX media manager", $"https://youtube.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Media", "YouTube", "mdi-youtube", "Pinchflat-NGX media manager", $"https://youtube.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("piped-frontend", "1337kavin/piped-frontend", "latest")
             .WithContainerName("tube")
             .WithDefaultMode(LabMode.Manual)
-            .WithEnvironment("BACKEND_HOSTNAME", $"piped-backend.{settings.Shared.DuckDnsDomain}")
+            .WithEnvironment("BACKEND_HOSTNAME", $"piped-backend.{settings.Shared.LabDomain}")
             .WithEnvironment("HTTP_MODE", "https")
             .WithLabPort(80, "piped-frontend")
             .WaitFor(dependencies.PipedBackend)
             .WaitFor(dependencies.PipedProxy)
-            .WithHomepage("Media", "Piped", "mdi-youtube", "Privacy YouTube frontend", $"https://tube.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Media", "Piped", "mdi-youtube", "Privacy YouTube frontend", $"https://tube.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("sound-vault", "kanrim/sound-vault", "latest")
             .WithContainerName("soundvault")
@@ -109,7 +109,7 @@ internal static class MediaServices
             .WithEnvironment("SLSKD_API_KEY", settings.Media.Value("SOUNDVAULT_SLSKD_API_KEY"))
             .WithBindMount(musicPath, "/music")
             .WithLabPort(8080, "sound-vault")
-            .WithHomepage("Media", "Sound Vault", "mdi-music-box-multiple", "Music library tools", $"https://soundvault.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Media", "Sound Vault", "mdi-music-box-multiple", "Music library tools", $"https://soundvault.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("slskd", "slskd/slskd", "latest")
             .WithContainerName("soulseek")
@@ -125,7 +125,7 @@ internal static class MediaServices
                 lab.ExtraPorts.Add((5030, 5030, "tcp"));
                 lab.ExtraPorts.Add((50300, 50300, "tcp"));
             })
-            .WithHomepage("Media", "Soulseek", "mdi-music-note-plus", "Soulseek file sharing", $"https://soulseek.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Media", "Soulseek", "mdi-music-note-plus", "Soulseek file sharing", $"https://soulseek.{settings.Shared.LabDomain}");
 
         // Soulseek -> beets -> Navidrome. Login uses Navidrome accounts; set the Soulseek URL (http://soulseek:5030) in Settings on first use.
         _ = builder.AddContainer("soulbeet", "docccccc/soulbeet", "light")
@@ -139,7 +139,7 @@ internal static class MediaServices
             .WithBindMount(Path.Combine(musicPath, "_incoming"), "/downloads")
             .WithBindMount(musicPath, "/music")
             .WithLabPort(9765, "soulbeet")
-            .WithHomepage("Media", "Find and Tag music", "mdi-music-note-plus", "Find, tag and file music", $"https://crate.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Media", "Find and Tag music", "mdi-music-note-plus", "Find, tag and file music", $"https://crate.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("music-assistant", "ghcr.io/music-assistant/server", "latest")
             .WithContainerName("music-assistant")
@@ -148,7 +148,7 @@ internal static class MediaServices
             .WithBindMount(settings.Media.DataPath("MUSIC_ASSISTANT_DATA", "../services-data/system/music-assistant"), "/data")
             .WithBindMount(musicPath, "/media", isReadOnly: true)
             .WithHostNetwork()
-            .WithHomepage("Media", "Music Assistant", "mdi-speaker", "Music library", $"https://music-assistant.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Media", "Music Assistant", "mdi-speaker", "Music library", $"https://music-assistant.{settings.Shared.LabDomain}");
 
         _ = dependencies.WithAudiomuse(builder.AddContainer("audiomuse-ai", "ghcr.io/neptunehub/audiomuse-ai", "latest")
             .WithContainerName("sonic"), "flask")
@@ -156,6 +156,6 @@ internal static class MediaServices
             .WithLabPort(8000, "audiomuse-ai")
             .WaitFor(dependencies.AudiomuseDb)
             .WaitFor(dependencies.AudiomuseWorker)
-            .WithHomepage("Media", "Sonic analysis", "mdi-waveform", "Playlists from audio analysis", $"https://sonic.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Media", "Sonic analysis", "mdi-waveform", "Playlists from audio analysis", $"https://sonic.{settings.Shared.LabDomain}");
     }
 }

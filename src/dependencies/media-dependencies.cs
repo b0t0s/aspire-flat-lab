@@ -12,9 +12,9 @@ internal sealed partial class LabDependencies
         .WithContainerName("piped-backend")
         .WithConfigTemplate("configs/piped/config.properties.template", "/app", "config.properties", new Dictionary<string, object>
         {
-            ["PROXY_PART"] = $"https://piped-proxy.{Settings.Shared.DuckDnsDomain}",
-            ["API_URL"] = $"https://piped-backend.{Settings.Shared.DuckDnsDomain}",
-            ["FRONTEND_URL"] = $"https://tube.{Settings.Shared.DuckDnsDomain}",
+            ["PROXY_PART"] = $"https://piped-proxy.{Settings.Shared.LabDomain}",
+            ["API_URL"] = $"https://piped-backend.{Settings.Shared.LabDomain}",
+            ["FRONTEND_URL"] = $"https://tube.{Settings.Shared.LabDomain}",
             ["PIPED_DB_PASSWORD"] = Settings.Secret("PIPED_DB_PASSWORD"),
         })
         .WithLabPort(8080, "piped-backend")

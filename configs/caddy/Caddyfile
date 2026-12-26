@@ -6,112 +6,112 @@
     }
 }
 
-*.{$DUCKDNS_DOMAIN} {
+*.{$LAB_DOMAIN} {
     tls {
-        dns duckdns {$DUCKDNS_TOKEN}
+        dns cloudflare {$CLOUDFLARE_DNS_TOKEN}
         resolvers 1.1.1.1 8.8.8.8
     }
 
-    @adguardhome host adguardhome.{$DUCKDNS_DOMAIN}
+    @adguardhome host adguardhome.{$LAB_DOMAIN}
     handle @adguardhome {
         reverse_proxy adguardhome:81
     }
 
-    @adventures host adventures.{$DUCKDNS_DOMAIN} travel.{$DUCKDNS_DOMAIN}
+    @adventures host adventures.{$LAB_DOMAIN} travel.{$LAB_DOMAIN}
     handle @adventures {
         reverse_proxy adventures:3000
     }
 
-    @affine host affine.{$DUCKDNS_DOMAIN}
+    @affine host affine.{$LAB_DOMAIN}
     handle @affine {
         reverse_proxy affine:3010
     }
 
-    @aliases host aliases.{$DUCKDNS_DOMAIN}
+    @aliases host aliases.{$LAB_DOMAIN}
     handle @aliases {
         reverse_proxy aliases:80
     }
 
-    @analytics host analytics.{$DUCKDNS_DOMAIN} stats.{$DUCKDNS_DOMAIN}
+    @analytics host analytics.{$LAB_DOMAIN} stats.{$LAB_DOMAIN}
     handle @analytics {
         reverse_proxy analytics:8000
     }
 
-    @archive host archive.{$DUCKDNS_DOMAIN}
+    @archive host archive.{$LAB_DOMAIN}
     handle @archive {
         reverse_proxy archive:8083 {
             header_up X-Forwarded-Proto https
         }
     }
 
-    @shell-history host shell-history.{$DUCKDNS_DOMAIN}
+    @shell-history host shell-history.{$LAB_DOMAIN}
     handle @shell-history {
         reverse_proxy shell-history:8888
     }
 
 
-    @sonic host sonic.{$DUCKDNS_DOMAIN}
+    @sonic host sonic.{$LAB_DOMAIN}
     handle @sonic {
         reverse_proxy sonic:8000
     }
 
-    @blog host blog.{$DUCKDNS_DOMAIN}
+    @blog host blog.{$LAB_DOMAIN}
     handle @blog {
         reverse_proxy blog:2368
     }
 
-    @bookmarks host bookmarks.{$DUCKDNS_DOMAIN}
+    @bookmarks host bookmarks.{$LAB_DOMAIN}
     handle @bookmarks {
         reverse_proxy bookmarks:80
     }
 
-    @books host books.{$DUCKDNS_DOMAIN}
+    @books host books.{$LAB_DOMAIN}
     handle @books {
         reverse_proxy books:5000
     }
 
 
-    @budget host budget.{$DUCKDNS_DOMAIN}
+    @budget host budget.{$LAB_DOMAIN}
     handle @budget {
         reverse_proxy budget:5006
     }
 
-    @caddyui host caddyui.{$DUCKDNS_DOMAIN}
+    @caddyui host caddyui.{$LAB_DOMAIN}
     handle @caddyui {
         reverse_proxy cpm:8501
     }
 
-    @watch host watch.{$DUCKDNS_DOMAIN}
+    @watch host watch.{$LAB_DOMAIN}
     handle @watch {
         reverse_proxy watch:5000
     }
 
-    @chat host chat.{$DUCKDNS_DOMAIN}
+    @chat host chat.{$LAB_DOMAIN}
     handle @chat {
         reverse_proxy chat:80
     }
 
-    @clips host clips.{$DUCKDNS_DOMAIN}
+    @clips host clips.{$LAB_DOMAIN}
     handle @clips {
         reverse_proxy cliparr:7171
     }
 
-    @diagrams host diagrams.{$DUCKDNS_DOMAIN}
+    @diagrams host diagrams.{$LAB_DOMAIN}
     handle @diagrams {
         reverse_proxy diagrams:80
     }
 
-    @campaigns host campaigns.{$DUCKDNS_DOMAIN}
+    @campaigns host campaigns.{$LAB_DOMAIN}
     handle @campaigns {
         reverse_proxy campaigns:3000
     }
 
-    @documents host documents.{$DUCKDNS_DOMAIN}
+    @documents host documents.{$LAB_DOMAIN}
     handle @documents {
         reverse_proxy documents:8000
     }
 
-    @cloud host cloud.{$DUCKDNS_DOMAIN}
+    @cloud host cloud.{$LAB_DOMAIN}
     handle @cloud {
         # Seafile requires the original Host header and HTTPS protocol for CSRF
         reverse_proxy cloud:80 {
@@ -123,92 +123,92 @@
         }
     }
 
-    @converter host convert.{$DUCKDNS_DOMAIN} converter.{$DUCKDNS_DOMAIN}
+    @converter host convert.{$LAB_DOMAIN} converter.{$LAB_DOMAIN}
     handle @converter {
         reverse_proxy converter:3000
     }
 
-    @dashboard host dashboard.{$DUCKDNS_DOMAIN}
+    @dashboard host dashboard.{$LAB_DOMAIN}
     handle @dashboard {
         reverse_proxy host.docker.internal:19000
     }
 
-    @dashboards host dashboards.{$DUCKDNS_DOMAIN}
+    @dashboards host dashboards.{$LAB_DOMAIN}
     handle @dashboards {
         reverse_proxy excalidash:8080
     }
 
-    @degoog host degoog.{$DUCKDNS_DOMAIN}
+    @degoog host degoog.{$LAB_DOMAIN}
     handle @degoog {
         reverse_proxy degoog:4444
     }
 
-    @dev-tools host dev-tools.{$DUCKDNS_DOMAIN}
+    @dev-tools host dev-tools.{$LAB_DOMAIN}
     handle @dev-tools {
         reverse_proxy dev-tools:3000
     }
 
-    @dockflare host dockflare.{$DUCKDNS_DOMAIN}
+    @dockflare host dockflare.{$LAB_DOMAIN}
     handle @dockflare {
         reverse_proxy dockflare:5000
     }
 
-    @dev-notes host dev-notes.{$DUCKDNS_DOMAIN}
+    @dev-notes host dev-notes.{$LAB_DOMAIN}
     handle @dev-notes {
         reverse_proxy dev-notes:3000
     }
 
-    @docs2 host docs2.{$DUCKDNS_DOMAIN}
+    @docs2 host docs2.{$LAB_DOMAIN}
     handle @docs2 {
         reverse_proxy docs2:8000
     }
 
-    @pdf host pdf.{$DUCKDNS_DOMAIN}
+    @pdf host pdf.{$LAB_DOMAIN}
     handle @pdf {
         reverse_proxy pdf:8080
     }
 
-    @signature host signature.{$DUCKDNS_DOMAIN}
+    @signature host signature.{$LAB_DOMAIN}
     handle @signature {
         reverse_proxy signature:3000
     }
 
-    @familytree host familytree.{$DUCKDNS_DOMAIN}
+    @familytree host familytree.{$LAB_DOMAIN}
     handle @familytree {
         reverse_proxy familytree:80
     }
 
-    @favourites host favourites.{$DUCKDNS_DOMAIN}
+    @favourites host favourites.{$LAB_DOMAIN}
     handle @favourites {
         reverse_proxy favourites:5230
     }
 
-    @feed host feed.{$DUCKDNS_DOMAIN}
+    @feed host feed.{$LAB_DOMAIN}
     handle @feed {
         reverse_proxy feed:8080
     }
 
-    @files host files.{$DUCKDNS_DOMAIN}
+    @files host files.{$LAB_DOMAIN}
     handle @files {
         reverse_proxy files:80
     }
 
-    @floorplan host floorplan.{$DUCKDNS_DOMAIN}
+    @floorplan host floorplan.{$LAB_DOMAIN}
     handle @floorplan {
         reverse_proxy floorplan:8080
     }
 
-    @flows host flows.{$DUCKDNS_DOMAIN} nodered.{$DUCKDNS_DOMAIN}
+    @flows host flows.{$LAB_DOMAIN} nodered.{$LAB_DOMAIN}
     handle @flows {
         reverse_proxy flows:1880
     }
 
-    @forum host forum.{$DUCKDNS_DOMAIN}
+    @forum host forum.{$LAB_DOMAIN}
     # Both path AND host must match: without the host clause, /api/* on every subdomain
     # (homepage, dashboard, ...) would be routed here to forum:8536 and 502.
     @forum_api {
         path /api/* /api/v3/* /pictrs/* /inbox* /site_outbox* /nodeinfo* /.well-known/*
-        host forum.{$DUCKDNS_DOMAIN}
+        host forum.{$LAB_DOMAIN}
     }
     handle @forum_api {
         reverse_proxy forum:8536
@@ -217,52 +217,52 @@
         reverse_proxy forum-ui:1234
     }
 
-    @gallery host gallery.{$DUCKDNS_DOMAIN}
+    @gallery host gallery.{$LAB_DOMAIN}
     handle @gallery {
         reverse_proxy gallery:80
     }
 
-    @genealogy host genealogy.{$DUCKDNS_DOMAIN}
+    @genealogy host genealogy.{$LAB_DOMAIN}
     handle @genealogy {
         reverse_proxy genealogy:5000
     }
 
-    @shortener host shortener.{$DUCKDNS_DOMAIN}
+    @shortener host shortener.{$LAB_DOMAIN}
     handle @shortener {
         reverse_proxy shortener:3000
     }
 
-    @control host control.{$DUCKDNS_DOMAIN}
+    @control host control.{$LAB_DOMAIN}
     handle @control {
         reverse_proxy olivetin:1337
     }
 
-    @gravity host gravity.{$DUCKDNS_DOMAIN}
+    @gravity host gravity.{$LAB_DOMAIN}
     handle @gravity {
         reverse_proxy gravity:80
     }
 
-    @health host health.{$DUCKDNS_DOMAIN}
+    @health host health.{$LAB_DOMAIN}
     handle @health {
         reverse_proxy health:3000
     }
 
-    @hiking host hiking.{$DUCKDNS_DOMAIN}
+    @hiking host hiking.{$LAB_DOMAIN}
     handle @hiking {
         reverse_proxy hiking:80
     }
 
-    @history host history.{$DUCKDNS_DOMAIN}
+    @history host history.{$LAB_DOMAIN}
     handle @history {
         reverse_proxy history:8000
     }
 
-    @home-assistant host home-assistant.{$DUCKDNS_DOMAIN}
+    @home-assistant host home-assistant.{$LAB_DOMAIN}
     handle @home-assistant {
         reverse_proxy host.docker.internal:8123
     }
 
-    @homepage host homepage.{$DUCKDNS_DOMAIN}
+    @homepage host homepage.{$LAB_DOMAIN}
     handle @homepage {
         # Forward the original Host header; otherwise homepage's Host validation rejects the request with 400
         # and Caddy reports 502 to the browser.
@@ -271,97 +271,97 @@
         }
     }
 
-    @agent host agent.{$DUCKDNS_DOMAIN}
+    @agent host agent.{$LAB_DOMAIN}
     handle @agent {
         reverse_proxy agent:9119
     }
 
-    @household host household.{$DUCKDNS_DOMAIN}
+    @household host household.{$LAB_DOMAIN}
     handle @household {
         reverse_proxy household:80
     }
 
-    @ide host ide.{$DUCKDNS_DOMAIN}
+    @ide host ide.{$LAB_DOMAIN}
     handle @ide {
         reverse_proxy ide:8443
     }
 
-    @canvas host canvas.{$DUCKDNS_DOMAIN}
+    @canvas host canvas.{$LAB_DOMAIN}
     handle @canvas {
         reverse_proxy canvas:3000
     }
 
-    @immich host photos.{$DUCKDNS_DOMAIN} immich.{$DUCKDNS_DOMAIN}
+    @immich host photos.{$LAB_DOMAIN} immich.{$LAB_DOMAIN}
     handle @immich {
         reverse_proxy immich-server:2283
     }
 
-    @indexer host indexer.{$DUCKDNS_DOMAIN}
+    @indexer host indexer.{$LAB_DOMAIN}
     handle @indexer {
         reverse_proxy indexer:9696
     }
 
-    @inventory host inventory.{$DUCKDNS_DOMAIN}
+    @inventory host inventory.{$LAB_DOMAIN}
     handle @inventory {
         reverse_proxy inventory:7745
     }
 
-    @irc host irc.{$DUCKDNS_DOMAIN}
+    @irc host irc.{$LAB_DOMAIN}
     handle @irc {
         reverse_proxy irc:9000
     }
 
-    @cabinet host cabinet.{$DUCKDNS_DOMAIN}
+    @cabinet host cabinet.{$LAB_DOMAIN}
     handle @cabinet {
         reverse_proxy cabinet:3000
     }
 
-    @kept host kept.{$DUCKDNS_DOMAIN}
+    @kept host kept.{$LAB_DOMAIN}
     handle @kept {
         reverse_proxy kept:8080
     }
 
-    @invoicing host invoicing.{$DUCKDNS_DOMAIN}
+    @invoicing host invoicing.{$LAB_DOMAIN}
     handle @invoicing {
         reverse_proxy invoicing:80
     }
 
-    @languard host languard.{$DUCKDNS_DOMAIN}
+    @languard host languard.{$LAB_DOMAIN}
     handle @languard {
         reverse_proxy host.docker.internal:8080
     }
 
-    @lidarr host lidarr.{$DUCKDNS_DOMAIN}
+    @lidarr host lidarr.{$LAB_DOMAIN}
     handle @lidarr {
         reverse_proxy indexer-music:8686
     }
 
-    @browser host browser.{$DUCKDNS_DOMAIN}
+    @browser host browser.{$LAB_DOMAIN}
     handle @browser {
         reverse_proxy browser:9222
     }
 
-    @llm host llm.{$DUCKDNS_DOMAIN}
+    @llm host llm.{$LAB_DOMAIN}
     handle @llm {
         reverse_proxy llm:8080
     }
 
-    @music-assistant host music-assistant.{$DUCKDNS_DOMAIN}
+    @music-assistant host music-assistant.{$LAB_DOMAIN}
     handle @music-assistant {
         reverse_proxy host.docker.internal:8095
     }
 
-    @network host network.{$DUCKDNS_DOMAIN}
+    @network host network.{$LAB_DOMAIN}
     handle @network {
         reverse_proxy host.docker.internal:20211
     }
 
-    @locations host locations.{$DUCKDNS_DOMAIN}
+    @locations host locations.{$LAB_DOMAIN}
     handle @locations {
         reverse_proxy locations:3000
     }
 
-    @matrix host matrix.{$DUCKDNS_DOMAIN} element.{$DUCKDNS_DOMAIN}
+    @matrix host matrix.{$LAB_DOMAIN} element.{$LAB_DOMAIN}
     handle @matrix {
         @synapse path /_matrix/* /_synapse/client/*
         handle @synapse {
@@ -372,12 +372,12 @@
         }
     }
 
-    @meals host meals.{$DUCKDNS_DOMAIN} recipes.{$DUCKDNS_DOMAIN}
+    @meals host meals.{$LAB_DOMAIN} recipes.{$LAB_DOMAIN}
     handle @meals {
         reverse_proxy meals:9000
     }
 
-    @medical host medical.{$DUCKDNS_DOMAIN} emr.{$DUCKDNS_DOMAIN}
+    @medical host medical.{$LAB_DOMAIN} emr.{$LAB_DOMAIN}
     handle @medical {
         reverse_proxy medical:443 {
             transport http {
@@ -386,38 +386,38 @@
         }
     }
 
-    @health-records host health-records.{$DUCKDNS_DOMAIN}
+    @health-records host health-records.{$LAB_DOMAIN}
     handle @health-records {
         reverse_proxy health-records:8000
     }
 
 
-    @metrics host metrics.{$DUCKDNS_DOMAIN} beszel.{$DUCKDNS_DOMAIN}
+    @metrics host metrics.{$LAB_DOMAIN} beszel.{$LAB_DOMAIN}
     handle @metrics {
         reverse_proxy metrics:8090
     }
 
-    @monitor host monitor.{$DUCKDNS_DOMAIN}
+    @monitor host monitor.{$LAB_DOMAIN}
     handle @monitor {
         reverse_proxy host.docker.internal:61208
     }
 
-    @music host music.{$DUCKDNS_DOMAIN}
+    @music host music.{$LAB_DOMAIN}
     handle @music {
         reverse_proxy music:4533
     }
 
-    @news host news.{$DUCKDNS_DOMAIN}
+    @news host news.{$LAB_DOMAIN}
     handle @news {
         reverse_proxy news:4000
     }
 
-    @reading host reading.{$DUCKDNS_DOMAIN}
+    @reading host reading.{$LAB_DOMAIN}
     handle @reading {
         reverse_proxy reading:8080
     }
 
-    @notes host notes.{$DUCKDNS_DOMAIN}
+    @notes host notes.{$LAB_DOMAIN}
     handle @notes {
         reverse_proxy notes:6806 {
             header_up Host {host}
@@ -425,79 +425,79 @@
         }
     }
 
-    @notifications host notifications.{$DUCKDNS_DOMAIN}
+    @notifications host notifications.{$LAB_DOMAIN}
     handle @notifications {
         reverse_proxy notifications:80
     }
 
-    @stealth-browser host stealth-browser.{$DUCKDNS_DOMAIN}
+    @stealth-browser host stealth-browser.{$LAB_DOMAIN}
     handle @stealth-browser {
         reverse_proxy stealth-browser:9222
     }
 
-    @origami host origami.{$DUCKDNS_DOMAIN}
+    @origami host origami.{$LAB_DOMAIN}
     handle @origami {
         reverse_proxy origami:8080
     }
 
-    @panel host panel.{$DUCKDNS_DOMAIN}
+    @panel host panel.{$LAB_DOMAIN}
     handle @panel {
         reverse_proxy panel:8000
     }
 
-    @teampass host teampass.{$DUCKDNS_DOMAIN}
+    @teampass host teampass.{$LAB_DOMAIN}
     handle @teampass {
         reverse_proxy teampass:80
     }
 
-    @passwords host passwords.{$DUCKDNS_DOMAIN}
+    @passwords host passwords.{$LAB_DOMAIN}
     handle @passwords {
         reverse_proxy passwords:80
     }
 
-    @paste host paste.{$DUCKDNS_DOMAIN}
+    @paste host paste.{$LAB_DOMAIN}
     handle @paste {
         reverse_proxy paste:8080
     }
 
-    @perplexica host perplexica.{$DUCKDNS_DOMAIN}
+    @perplexica host perplexica.{$LAB_DOMAIN}
     handle @perplexica {
         reverse_proxy perplexica:3000
     }
 
-    @phonebook host phonebook.{$DUCKDNS_DOMAIN}
+    @phonebook host phonebook.{$LAB_DOMAIN}
     handle @phonebook {
         reverse_proxy phonebook:5232 {
             transport http
         }
     }
 
-    @pinchflat host youtube.{$DUCKDNS_DOMAIN} pinchflat.{$DUCKDNS_DOMAIN}
+    @pinchflat host youtube.{$LAB_DOMAIN} pinchflat.{$LAB_DOMAIN}
     handle @pinchflat {
         reverse_proxy youtube:8945
     }
 
-    @tube host tube.{$DUCKDNS_DOMAIN}
+    @tube host tube.{$LAB_DOMAIN}
     handle @tube {
         reverse_proxy tube:80
     }
 
-    @piped-backend host piped-backend.{$DUCKDNS_DOMAIN}
+    @piped-backend host piped-backend.{$LAB_DOMAIN}
     handle @piped-backend {
         reverse_proxy piped-backend:8080
     }
 
-    @piped-proxy host piped-proxy.{$DUCKDNS_DOMAIN}
+    @piped-proxy host piped-proxy.{$LAB_DOMAIN}
     handle @piped-proxy {
         reverse_proxy piped-proxy:8080
     }
 
-    @pocket host pocket.{$DUCKDNS_DOMAIN}
+    @pocket host pocket.{$LAB_DOMAIN}
     handle @pocket {
         reverse_proxy pocket:3000
     }
 
-    @projects host projects.{$DUCKDNS_DOMAIN} code.{$DUCKDNS_DOMAIN}
+    @projects host projects.{$LAB_DOMAIN} code.{$LAB_DOMAIN}
     handle @projects {
         request_body {
             max_size 512MiB
@@ -508,42 +508,42 @@
         }
     }
 
-    @rack host rack.{$DUCKDNS_DOMAIN}
+    @rack host rack.{$LAB_DOMAIN}
     handle @rack {
         reverse_proxy rackdaddy-frontend:80
     }
 
-    @radarr host radarr.{$DUCKDNS_DOMAIN}
+    @radarr host radarr.{$LAB_DOMAIN}
     handle @radarr {
         reverse_proxy indexer-films:7878
     }
 
-    @reddit host reddit.{$DUCKDNS_DOMAIN}
+    @reddit host reddit.{$LAB_DOMAIN}
     handle @reddit {
         reverse_proxy reddit:8080
     }
 
-    @registry host registry.{$DUCKDNS_DOMAIN}
+    @registry host registry.{$LAB_DOMAIN}
     handle @registry {
         reverse_proxy registry:3000
     }
 
-    @voices host voices.{$DUCKDNS_DOMAIN}
+    @voices host voices.{$LAB_DOMAIN}
     handle @voices {
         reverse_proxy voices:8000
     }
 
-    @rsshub host rsshub.{$DUCKDNS_DOMAIN}
+    @rsshub host rsshub.{$LAB_DOMAIN}
     handle @rsshub {
         reverse_proxy rsshub:1200
     }
 
-    @networks host networks.{$DUCKDNS_DOMAIN}
+    @networks host networks.{$LAB_DOMAIN}
     handle @networks {
         reverse_proxy networks:60072
     }
 
-    @search host search.{$DUCKDNS_DOMAIN}
+    @search host search.{$LAB_DOMAIN}
     handle @search {
         reverse_proxy search:8080 {
             header_up X-Forwarded-For {remote_host}
@@ -551,157 +551,157 @@
         }
     }
 
-    @simplex host simplex.{$DUCKDNS_DOMAIN}
+    @simplex host simplex.{$LAB_DOMAIN}
     handle @simplex {
         reverse_proxy simplex:5223
     }
 
-    @soulseek host soulseek.{$DUCKDNS_DOMAIN}
+    @soulseek host soulseek.{$LAB_DOMAIN}
     handle @soulseek {
         reverse_proxy soulseek:5030
     }
 
-    @speed host speed.{$DUCKDNS_DOMAIN}
+    @speed host speed.{$LAB_DOMAIN}
     handle @speed {
         reverse_proxy speed:5216
     }
 
-    @secrets host secrets.{$DUCKDNS_DOMAIN}
+    @secrets host secrets.{$LAB_DOMAIN}
     handle @secrets {
         reverse_proxy secrets:8080
     }
 
-    @sharing host sharing.{$DUCKDNS_DOMAIN}
+    @sharing host sharing.{$LAB_DOMAIN}
     handle @sharing {
         reverse_proxy sharing:3000
     }
 
-    @sign host sign.{$DUCKDNS_DOMAIN}
+    @sign host sign.{$LAB_DOMAIN}
     handle @sign {
         reverse_proxy sign:3500
     }
 
-    @letterhead host letterhead.{$DUCKDNS_DOMAIN}
+    @letterhead host letterhead.{$LAB_DOMAIN}
     handle @letterhead {
         reverse_proxy letterhead:80
     }
 
-    @snippets host snippets.{$DUCKDNS_DOMAIN}
+    @snippets host snippets.{$LAB_DOMAIN}
     handle @snippets {
         reverse_proxy snippets:6157
     }
 
-    @solar host solar.{$DUCKDNS_DOMAIN}
+    @solar host solar.{$LAB_DOMAIN}
     handle @solar {
         reverse_proxy solar:80
     }
 
-    @sonarr host sonarr.{$DUCKDNS_DOMAIN}
+    @sonarr host sonarr.{$LAB_DOMAIN}
     handle @sonarr {
         reverse_proxy indexer-serials:8989
     }
 
-    @soundvault host soundvault.{$DUCKDNS_DOMAIN}
+    @soundvault host soundvault.{$LAB_DOMAIN}
     handle @soundvault {
         reverse_proxy soundvault:8080
     }
 
-    @subscriptions host subscriptions.{$DUCKDNS_DOMAIN}
+    @subscriptions host subscriptions.{$LAB_DOMAIN}
     handle @subscriptions {
         reverse_proxy subscriptions:80
     }
 
-    @connections host connections.{$DUCKDNS_DOMAIN}
+    @connections host connections.{$LAB_DOMAIN}
     handle @connections {
         reverse_proxy host.docker.internal:8050
     }
 
-    @tasks host tasks.{$DUCKDNS_DOMAIN}
+    @tasks host tasks.{$LAB_DOMAIN}
     handle @tasks {
         reverse_proxy tasks:1900
     }
 
-    @terminal host terminal.{$DUCKDNS_DOMAIN}
+    @terminal host terminal.{$LAB_DOMAIN}
     handle @terminal {
         reverse_proxy terminal:8080
     }
 
-    @timesheet host timesheet.{$DUCKDNS_DOMAIN}
+    @timesheet host timesheet.{$LAB_DOMAIN}
     handle @timesheet {
         reverse_proxy timesheet:80
     }
 
-    @toolbox host tools.{$DUCKDNS_DOMAIN} toolbox.{$DUCKDNS_DOMAIN}
+    @toolbox host tools.{$LAB_DOMAIN} toolbox.{$LAB_DOMAIN}
     handle @toolbox {
         reverse_proxy toolbox:80
     }
 
-    @torrent host torrent.{$DUCKDNS_DOMAIN}
+    @torrent host torrent.{$LAB_DOMAIN}
     handle @torrent {
         reverse_proxy torrent:8080
     }
 
-    @tracker host tracker.{$DUCKDNS_DOMAIN}
+    @tracker host tracker.{$LAB_DOMAIN}
     handle @tracker {
         reverse_proxy tracker:8000
     }
 
-    @trades host trades.{$DUCKDNS_DOMAIN}
+    @trades host trades.{$LAB_DOMAIN}
     handle @trades {
         reverse_proxy trades:80
     }
 
-    @twofactor host twofactor.{$DUCKDNS_DOMAIN}
+    @twofactor host twofactor.{$LAB_DOMAIN}
     handle @twofactor {
         reverse_proxy twofactor:8000
     }
 
-    @onboarding host onboarding.{$DUCKDNS_DOMAIN}
+    @onboarding host onboarding.{$LAB_DOMAIN}
     handle @onboarding {
         reverse_proxy onboarding:80
     }
 
-    @lending host lending.{$DUCKDNS_DOMAIN}
+    @lending host lending.{$LAB_DOMAIN}
     handle @lending {
         reverse_proxy lending:3000
     }
 
-    @videos host videos.{$DUCKDNS_DOMAIN}
+    @videos host videos.{$LAB_DOMAIN}
     handle @videos {
         reverse_proxy videos:8096
     }
 
-    @webcheck host webcheck.{$DUCKDNS_DOMAIN}
+    @webcheck host webcheck.{$LAB_DOMAIN}
     handle @webcheck {
         reverse_proxy webcheck:3000
     }
 
-    @whiteboard host whiteboard.{$DUCKDNS_DOMAIN}
+    @whiteboard host whiteboard.{$LAB_DOMAIN}
     handle @whiteboard {
         reverse_proxy whiteboard:80
     }
 
-    @whois host whois.{$DUCKDNS_DOMAIN}
+    @whois host whois.{$LAB_DOMAIN}
     handle @whois {
         reverse_proxy whois:8043
     }
 
-    @wiki host wiki.{$DUCKDNS_DOMAIN}
+    @wiki host wiki.{$LAB_DOMAIN}
     handle @wiki {
         reverse_proxy wiki:80
     }
 
-    @wol host wol.{$DUCKDNS_DOMAIN}
+    @wol host wol.{$LAB_DOMAIN}
     handle @wol {
         reverse_proxy host.docker.internal:3000
     }
 
-    @world host world.{$DUCKDNS_DOMAIN}
+    @world host world.{$LAB_DOMAIN}
     handle @world {
         reverse_proxy world:8080
     }
 
-    @xmpp host xmpp.{$DUCKDNS_DOMAIN} converse.{$DUCKDNS_DOMAIN}
+    @xmpp host xmpp.{$LAB_DOMAIN} converse.{$LAB_DOMAIN}
     handle @xmpp {
         @ejabberd path /bosh /bosh/* /ws /ws/* /websocket /websocket/* /http-bind /http-bind/* /api /api/*
         handle @ejabberd {
@@ -713,117 +713,108 @@
         }
     }
 
-    @ytdl host ytdl.{$DUCKDNS_DOMAIN}
+    @ytdl host ytdl.{$LAB_DOMAIN}
     handle @ytdl {
         reverse_proxy ytdl:8081
     }
 
-    @ytdl-player host ytdl-player.{$DUCKDNS_DOMAIN}
+    @ytdl-player host ytdl-player.{$LAB_DOMAIN}
     handle @ytdl-player {
         reverse_proxy ytdl-player:5000
     }
 
-    @drive host drive.{$DUCKDNS_DOMAIN}
+    @drive host drive.{$LAB_DOMAIN}
     handle @drive {
         reverse_proxy drive:80
     }
 
-    @opencloud host opencloud.{$DUCKDNS_DOMAIN}
+    @opencloud host opencloud.{$LAB_DOMAIN}
     handle @opencloud {
         reverse_proxy opencloud:9200
     }
 
-    @oxicloud host oxicloud.{$DUCKDNS_DOMAIN}
+    @oxicloud host oxicloud.{$LAB_DOMAIN}
     handle @oxicloud {
         reverse_proxy oxicloud:8086
     }
 
-    @sync host sync.{$DUCKDNS_DOMAIN}
+    @sync host sync.{$LAB_DOMAIN}
     handle @sync {
         reverse_proxy sync:8384 {
             header_up Host {upstream_hostport}
         }
     }
 
-    @joplin-sync host joplin-sync.{$DUCKDNS_DOMAIN}
+    @joplin-sync host joplin-sync.{$LAB_DOMAIN}
     handle @joplin-sync {
         reverse_proxy joplin-sync:22300
     }
 
-    @outliner host outliner.{$DUCKDNS_DOMAIN}
+    @outliner host outliner.{$LAB_DOMAIN}
     handle @outliner {
         reverse_proxy outliner:8080
     }
 
-    @obsidian-sync host obsidian-sync.{$DUCKDNS_DOMAIN}
+    @obsidian-sync host obsidian-sync.{$LAB_DOMAIN}
     handle @obsidian-sync {
         reverse_proxy obsidian-sync:5984
     }
 
-    @backup host backup.{$DUCKDNS_DOMAIN}
+    @backup host backup.{$LAB_DOMAIN}
     handle @backup {
         reverse_proxy backup:4096
     }
 
-    @mail host mail.{$DUCKDNS_DOMAIN}
+    @mail host mail.{$LAB_DOMAIN}
     handle @mail {
         reverse_proxy mail:8080
     }
 
-    @id host id.{$DUCKDNS_DOMAIN}
+    @id host id.{$LAB_DOMAIN}
     handle @id {
         reverse_proxy id:1411
     }
 
-    @auth host auth.{$DUCKDNS_DOMAIN}
+    @auth host auth.{$LAB_DOMAIN}
     handle @auth {
         reverse_proxy auth:3000
     }
 
-    @library host library.{$DUCKDNS_DOMAIN}
+    @library host library.{$LAB_DOMAIN}
     handle @library {
         reverse_proxy library:8080
     }
 
-    @sky host sky.{$DUCKDNS_DOMAIN}
+    @sky host sky.{$LAB_DOMAIN}
     handle @sky {
         reverse_proxy sky:3000
     }
 
-    @notebooks host notebooks.{$DUCKDNS_DOMAIN}
+    @notebooks host notebooks.{$LAB_DOMAIN}
     handle @notebooks {
         reverse_proxy notebooks:8888
     }
 
-    @crate host crate.{$DUCKDNS_DOMAIN}
+    @crate host crate.{$LAB_DOMAIN}
     handle @crate {
         reverse_proxy crate:9765
     }
 
-    @text host text.{$DUCKDNS_DOMAIN}
+    @text host text.{$LAB_DOMAIN}
     handle @text {
         reverse_proxy text:80
     }
 
-    @netcheck host netcheck.{$DUCKDNS_DOMAIN}
+    @netcheck host netcheck.{$LAB_DOMAIN}
     handle @netcheck {
         reverse_proxy netcheck:7575
     }
 
-    @ssh host ssh.{$DUCKDNS_DOMAIN}
+    @ssh host ssh.{$LAB_DOMAIN}
     handle @ssh {
         reverse_proxy ssh:5000
     }
 
-	@livekit path /rtc /rtc/*
-	handle @livekit {
-		reverse_proxy livekit:7880
-	}
-
-	handle {
-		reverse_proxy sonar:8080
-	}
-    
     import /etc/caddy/apps/*.caddy
 
     # Fallback

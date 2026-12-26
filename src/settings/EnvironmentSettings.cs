@@ -56,7 +56,7 @@ internal sealed class EnvironmentSettings(IDistributedApplicationBuilder builder
     internal sealed class SharedEnvironmentSettings(IConfiguration configuration, string appHostDirectory)
     {
         public string DataRoot { get; } = Path.GetFullPath(configuration["FLAT_LAB_DATA"] ?? "../services-data", appHostDirectory);
-        public string DuckDnsDomain { get; } = configuration["DUCKDNS_DOMAIN"] ?? "localhost";
+        public string LabDomain { get; } = configuration["LAB_DOMAIN"] ?? "localhost";
         public string TimeZone { get; } = configuration["TZ"] ?? "Europe/Kyiv";
         public string Uid { get; } = configuration["PUID"] ?? "1000";
         public string Gid { get; } = configuration["PGID"] ?? "1000";

@@ -1,4 +1,4 @@
-@APPNAME host APPNAME.{$DUCKDNS_DOMAIN}
+@APPNAME host APPNAME.{$LAB_DOMAIN}
 handle @APPNAME {
     reverse_proxy APPNAME:8080
 }

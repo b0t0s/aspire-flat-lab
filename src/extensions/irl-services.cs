@@ -13,12 +13,12 @@ internal static class IrlServices
             .WithEnvironment("NODE_ENV", "production")
             .WithEnvironment("ENCRYPTION_KEY", settings.Secret("HEALTHLOG_ENCRYPTION_KEY", SecretKind.Hex32))
             .WithEnvironment("API_TOKEN_HMAC_KEY", settings.Secret("HEALTHLOG_API_TOKEN_HMAC_KEY", SecretKind.Hex32))
-            .WithEnvironment("NEXT_PUBLIC_APP_URL", $"https://health.{settings.Shared.DuckDnsDomain}")
-            .WithEnvironment("APP_URL", $"https://health.{settings.Shared.DuckDnsDomain}")
+            .WithEnvironment("NEXT_PUBLIC_APP_URL", $"https://health.{settings.Shared.LabDomain}")
+            .WithEnvironment("APP_URL", $"https://health.{settings.Shared.LabDomain}")
             .WithEnvironment("HEALTHLOG_PROCESS_TYPE", "all")
             .WithLabPort(3000, "healthlog")
             .WaitFor(dependencies.HealthlogDb)
-            .WithHomepage("Irl", "HealthLog", "mdi-heart-pulse", "Health metrics", $"https://health.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Irl", "HealthLog", "mdi-heart-pulse", "Health metrics", $"https://health.{settings.Shared.LabDomain}");
 
         _ = dependencies.WithGrampsWeb(builder.AddContainer("gramps-web", "ghcr.io/gramps-project/grampsweb", "latest"))
             .WithContainerName("genealogy")
@@ -26,7 +26,7 @@ internal static class IrlServices
             .WithLabPort(5000, "gramps-web")
             .WaitFor(dependencies.GrampsRedis)
             .WaitFor(dependencies.GrampsCelery)
-            .WithHomepage("Irl", "Genealogy", "mdi-family-tree", "Family tree research", href: $"https://genealogy.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Irl", "Genealogy", "mdi-family-tree", "Family tree research", href: $"https://genealogy.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("radicale", "ghcr.io/kozea/radicale", "stable")
             .WithContainerName("phonebook")
@@ -35,7 +35,7 @@ internal static class IrlServices
             .WithBindMount(settings.SmartHome.DataPath("RADICALE_CONFIG", "../services-data/system/radicale/config"), "/etc/radicale")
             .WithBindMount(settings.SmartHome.DataPath("RADICALE_DATA", "../services-data/system/radicale/data"), "/var/lib/radicale")
             .WithLabPort(5232, "radicale")
-            .WithHomepage("Irl", "Phonebook", "mdi-calendar-clock", "Calendars and contacts", href: $"https://phonebook.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Irl", "Phonebook", "mdi-calendar-clock", "Calendars and contacts", href: $"https://phonebook.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("dawarich", "freikin/dawarich", "latest")
             .WithContainerName("locations")
@@ -59,7 +59,7 @@ internal static class IrlServices
             .WithLabPort(3000, "dawarich")
             .WaitFor(dependencies.DawarichDb)
             .WaitFor(dependencies.DawarichRedis)
-            .WithHomepage("Irl", "Locations", "mdi-map-marker-radius", "Location history", href: $"https://locations.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Irl", "Locations", "mdi-map-marker-radius", "Location history", href: $"https://locations.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("tradetally", "potentialmidas/tradetally", "latest")
             .WithContainerName("trades")
@@ -71,17 +71,17 @@ internal static class IrlServices
             .WithEnvironment("DB_NAME", "trades")
             .WithEnvironment("DB_PASSWORD", settings.Secret("TRADETALLY_DB_PASSWORD"))
             .WithEnvironment("JWT_SECRET", settings.Secret("TRADETALLY_JWT_SECRET"))
-            .WithEnvironment("VITE_API_URL", $"https://trades.{settings.Shared.DuckDnsDomain}/api")
+            .WithEnvironment("VITE_API_URL", $"https://trades.{settings.Shared.LabDomain}/api")
             .WithEnvironment("TZ", settings.Shared.TimeZone)
             .WithBindMount(settings.Irl.DataPath("TRADETALLY_UPLOADS", "../services-data/system/tradetally/uploads"), "/app/backend/uploads")
             .WithLabPort(80, "tradetally")
             .WaitFor(dependencies.TradetallyDb)
-            .WithHomepage("Irl", "TradeTally", "mdi-chart-line", "Trading journal", $"https://trades.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Irl", "TradeTally", "mdi-chart-line", "Trading journal", $"https://trades.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("adventurelog", "ghcr.io/seanmorley15/adventurelog", "latest")
             .WithContainerName("adventures")
             .WithDefaultMode(LabMode.Off)
-            .WithEnvironment("SITE_URL", $"https://adventures.{settings.Shared.DuckDnsDomain}")
+            .WithEnvironment("SITE_URL", $"https://adventures.{settings.Shared.LabDomain}")
             .WithEnvironment("PORT", "3000")
             .WithEnvironment("PGHOST", "adventurelog-db")
             .WithEnvironment("POSTGRES_DB", "adventurelog")
@@ -89,19 +89,19 @@ internal static class IrlServices
             .WithEnvironment("POSTGRES_PASSWORD", settings.Secret("ADVENTURELOG_DB_PASSWORD"))
             .WithEnvironment("DJANGO_ADMIN_USERNAME", "admin")
             .WithEnvironment("DJANGO_ADMIN_PASSWORD", settings.Secret("ADVENTURELOG_ADMIN_PASSWORD"))
-            .WithEnvironment("DJANGO_ADMIN_EMAIL", $"admin@{settings.Shared.DuckDnsDomain}")
+            .WithEnvironment("DJANGO_ADMIN_EMAIL", $"admin@{settings.Shared.LabDomain}")
             .WithEnvironment("DISABLE_REGISTRATION", "False")
             .WithBindMount(settings.Irl.DataPath("ADVENTURELOG_DATA", "../services-data/system/adventurelog/media"), "/code/media")
             .WithLabPort(3000, "adventurelog")
             .WaitFor(dependencies.AdventurelogDb)
-            .WithHomepage("Irl", "Adventures", "mdi-bag-suitcase", "Trips and places visited", href: $"https://adventures.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Irl", "Adventures", "mdi-bag-suitcase", "Trips and places visited", href: $"https://adventures.{settings.Shared.LabDomain}");
 
         _ = builder.AddDockerfile("trailkeepr", dependencies.TrailkeeprBuild, "Dockerfile.ui")
             .WithContainerName("hiking")
             .WithDefaultMode(LabMode.Off)
             .WithLabPort(80, "trailkeepr")
             .WaitFor(dependencies.TrailkeeprApi)
-            .WithHomepage("Irl", "Hiking", "hiking", "Trailkeepr hike tracker", $"https://hiking.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Irl", "Hiking", "hiking", "Trailkeepr hike tracker", $"https://hiking.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("actualbudget", "actualbudget/actual-server", "latest")
             .WithContainerName("budget")
@@ -112,7 +112,7 @@ internal static class IrlServices
             .WithEnvironment("ACTUAL_PASSWORD", settings.Secret("ACTUALBUDGET_PASSWORD"))
             .WithBindMount(settings.SmartHome.DataPath("ACTUALBUDGET_DATA", "../services-data/system/actualbudget"), "/data")
             .WithLabPort(5006, "actualbudget")
-            .WithHomepage("Household", "Budget", "mdi-wallet", "Household budget", href: $"https://budget.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Household", "Budget", "mdi-wallet", "Household budget", href: $"https://budget.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("wallos", "bellamy/wallos", "latest")
             .WithContainerName("subscriptions")
@@ -120,7 +120,7 @@ internal static class IrlServices
             .WithBindMount(settings.SmartHome.DataPath("WALLOS_DATA", "../services-data/system/wallos"), "/var/www/html/db")
             .WithBindMount(settings.SmartHome.DataPath("WALLOS_IMAGES", "../services-data/system/wallos/images"), "/var/www/html/images/logos/uploads")
             .WithLabPort(80, "wallos")
-            .WithHomepage("Household", "Subscriptions", "mdi-credit-card", "Subscriptions and renewals", href: $"https://subscriptions.{settings.Shared.DuckDnsDomain}")
+            .WithHomepage("Household", "Subscriptions", "mdi-credit-card", "Subscriptions and renewals", href: $"https://subscriptions.{settings.Shared.LabDomain}")
             .WithHomepageWidget("wallos", "http://subscriptions:80", key: HomepageVar("WALLOS_WIDGET_KEY"));
 
         _ = builder.AddContainer("resonand", "ghcr.io/resonand-app/resonand", "0.2.1")
@@ -129,7 +129,7 @@ internal static class IrlServices
             .WithEnvironment("RESONAND_SECRET_KEY", settings.Secret("RESONAND_SECRET_KEY", SecretKind.Hex32))
             .WithBindMount(settings.Entertainment.DataPath("RESONAND_DATA", "../services-data/system/resonand"), "/data")
             .WithLabPort(8000, "resonand")
-            .WithHomepage("Media", "Resonand", "mdi-voicemail", "Voice archive", $"https://voices.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Media", "Resonand", "mdi-voicemail", "Voice archive", $"https://voices.{settings.Shared.LabDomain}");
 
     }
 }

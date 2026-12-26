@@ -62,8 +62,8 @@ services:
     - "80:80"
     - "443:443"
     environment:
-    - DUCKDNS_TOKEN=${DUCKDNS_TOKEN:?set DUCKDNS_TOKEN in .env}
-    - DUCKDNS_DOMAIN=${DUCKDNS_DOMAIN:?set DUCKDNS_DOMAIN in .env}
+    - CLOUDFLARE_DNS_TOKEN=${CLOUDFLARE_DNS_TOKEN:?set CLOUDFLARE_DNS_TOKEN in .env}
+    - LAB_DOMAIN=${LAB_DOMAIN:?set LAB_DOMAIN in .env}
     volumes:
     - ./configs/caddy/Caddyfile:/etc/caddy/Caddyfile
     - ../services-data/system/caddy/data:/data
@@ -74,6 +74,20 @@ services:
     extra_hosts:
     - "host.docker.internal:host-gateway"
 
+  cloudflared:
+    logging: *lab-logging
+    labels:
+    - glance.hide=true
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate run
+    environment:
+    - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN:-}
+    networks:
+    - flat_lab_public
+
   adguardhome:
     logging: *lab-logging
     labels:
@@ -81,9 +95,9 @@ services:
     - homepage.name=AdGuard
     - homepage.icon=mdi-shield-check
     - homepage.description=DNS sinkhole
-    - homepage.href=https://adguardhome.${DUCKDNS_DOMAIN:-localhost}
+    - homepage.href=https://adguardhome.${LAB_DOMAIN:-localhost}
     - homepage.widget.type=adguard
-    - homepage.widget.url=https://adguardhome.${DUCKDNS_DOMAIN:-localhost}
+    - homepage.widget.url=https://adguardhome.${LAB_DOMAIN:-localhost}
     - homepage.widget.username={{HOMEPAGE_VAR_ADGUARD_WIDGET_USERNAME}}
     - homepage.widget.password={{HOMEPAGE_VAR_ADGUARD_WIDGET_PASSWORD}}
     image: adguard/adguardhome:latest
@@ -98,7 +112,7 @@ services:
     - "10002:81/tcp"
     - "10001:3000/tcp"
     environment:
-      - HOMEPAGE_ALLOWED_HOSTS=${DUCKDNS_DOMAIN:-localhost}
+      - HOMEPAGE_ALLOWED_HOSTS=${LAB_DOMAIN:-localhost}
     networks:
     - flat_lab_net
 
@@ -146,7 +160,7 @@ services:
     - HOMEPAGE_MCP_ENABLED=${HOMEPAGE_MCP_ENABLED:-false}
     - HOMEPAGE_AUTH_ENABLED=${HOMEPAGE_AUTH_ENABLED:-false}
     - HOMEPAGE_MCP_ALLOW_WRITE=${HOMEPAGE_MCP_ALLOW_WRITE:-false}
-    - HOMEPAGE_ALLOWED_HOSTS=${HOMEPAGE_ALLOWED_HOSTS:-homepage.${DUCKDNS_DOMAIN:-localhost},localhost,127.0.0.1}
+    - HOMEPAGE_ALLOWED_HOSTS=${HOMEPAGE_ALLOWED_HOSTS:-homepage.${LAB_DOMAIN:-localhost},localhost,127.0.0.1}
     # Look & header widgets:
     - HOMEPAGE_VAR_TITLE=${HOMEPAGE_TITLE:-flat-lab}
     - HOMEPAGE_VAR_THEME=${HOMEPAGE_THEME:-dark}
@@ -155,7 +169,7 @@ services:
     - HOMEPAGE_VAR_CARD_STYLE=${HOMEPAGE_CARD_STYLE:-}
     - HOMEPAGE_VAR_BLOCK_STYLE=${HOMEPAGE_BLOCK_STYLE:-}
     - HOMEPAGE_VAR_FONT=${HOMEPAGE_FONT:-}
-    - HOMEPAGE_VAR_DOMAIN=${DUCKDNS_DOMAIN}
+    - HOMEPAGE_VAR_DOMAIN=${LAB_DOMAIN}
     - HOMEPAGE_VAR_TZ=${TZ:-Europe/Kyiv}
     - HOMEPAGE_VAR_OPENMETEO_LABEL=${OPENMETEO_LABEL:-Home}
     - HOMEPAGE_VAR_OPENMETEO_LAT=${OPENMETEO_LAT:-50.45}
@@ -217,7 +231,7 @@ services:
     - homepage.group=Household
     - homepage.name=Search
     - homepage.icon=mdi-magnify
-    - homepage.href=https://search.${DUCKDNS_DOMAIN:-localhost}
+    - homepage.href=https://search.${LAB_DOMAIN:-localhost}
     image: searxng/searxng:latest
     container_name: search
     restart: unless-stopped
@@ -252,7 +266,7 @@ services:
     - homepage.group=Infrastructure
     - homepage.name=Files
     - homepage.icon=si-filebrowser
-    - homepage.href=https://files.${DUCKDNS_DOMAIN:-localhost}
+    - homepage.href=https://files.${LAB_DOMAIN:-localhost}
     - homepage.widget.type=filebrowser
     - homepage.widget.url=http://files:80
     image: gtstef/filebrowser:2.1.0-stable
@@ -275,7 +289,7 @@ services:
     - homepage.group=Infrastructure
     - homepage.name=Monitor
     - homepage.icon=mdi-monitor-eye
-    - homepage.href=https://monitor.${DUCKDNS_DOMAIN:-localhost}
+    - homepage.href=https://monitor.${LAB_DOMAIN:-localhost}
     - homepage.widget.type=glances
     - homepage.widget.url=http://host.docker.internal:61208
     - homepage.widget.version=4
@@ -305,7 +319,7 @@ services:
     - homepage.group=Infrastructure
     - homepage.name=Connections
     - homepage.icon=mdi-map
-    - homepage.href=https://connections.${DUCKDNS_DOMAIN:-localhost}
+    - homepage.href=https://connections.${LAB_DOMAIN:-localhost}
     image: olalie/tapmap:latest
     container_name: tapmap
     restart: unless-stopped
@@ -326,7 +340,7 @@ services:
     - homepage.group=Infrastructure
     - homepage.name=Networks
     - homepage.icon=mdi-radar
-    - homepage.href=https://networks.${DUCKDNS_DOMAIN:-localhost}
+    - homepage.href=https://networks.${LAB_DOMAIN:-localhost}
     image: ghcr.io/scanopy/scanopy/server:latest
     container_name: networks
     restart: unless-stopped
@@ -334,7 +348,7 @@ services:
     - SCANOPY_LOG_LEVEL=info
     - SCANOPY_DATABASE_URL=postgresql://postgres:${SCANOPY_DB_PASSWORD}@scanopy-db:5432/scanopy
     - SCANOPY_WEB_EXTERNAL_PATH=/app/static
-    - SCANOPY_PUBLIC_URL=https://networks.${DUCKDNS_DOMAIN:-localhost}
+    - SCANOPY_PUBLIC_URL=https://networks.${LAB_DOMAIN:-localhost}
     - SCANOPY_INTEGRATED_DAEMON_URL=http://host.docker.internal:60073
     volumes:
     - ${SCANOPY_DATA:-../services-data/system/scanopy/data}:/data
@@ -400,7 +414,7 @@ services:
     - homepage.group=Household
     - homepage.name=Home Assistant
     - homepage.icon=mdi-home-automation
-    - homepage.href=https://home-assistant.${DUCKDNS_DOMAIN:-localhost}
+    - homepage.href=https://home-assistant.${LAB_DOMAIN:-localhost}
     - homepage.widget.type=homeassistant
     - homepage.widget.url=http://host.docker.internal:8123
     - homepage.widget.key={{HOMEPAGE_VAR_HOMEASSISTANT_WIDGET_KEY}}
@@ -443,7 +457,7 @@ services:
     - homepage.group=Household
     - homepage.name=Kept
     - homepage.icon=mdi-book-multiple
-    - homepage.href=https://kept.${DUCKDNS_DOMAIN:-localhost}
+    - homepage.href=https://kept.${LAB_DOMAIN:-localhost}
     image: ghcr.io/keptinventory/kept:1.14.15
     container_name: kept
     restart: unless-stopped
@@ -455,7 +469,7 @@ services:
     security_opt:
     - no-new-privileges:true
     environment:
-    - KEPT_PUBLIC_URL=https://kept.${DUCKDNS_DOMAIN:-localhost}
+    - KEPT_PUBLIC_URL=https://kept.${LAB_DOMAIN:-localhost}
     - KEPT_TRUSTED_PROXIES=${KEPT_TRUSTED_PROXIES:-172.29.72.200}
     - KEPT_DATABASE_URL=postgres://kept_app@kept-db:5432/kept
     - KEPT_AUTH_DATABASE_URL=postgres://kept_auth@kept-db:5432/kept
@@ -554,31 +568,12 @@ services:
     networks:
     - flat_lab_net
 
-  tapmap:
-    labels:
-    - homepage.group=Infrastructure
-    - homepage.name=Connections
-    - homepage.icon=mdi-map
-    - homepage.href=https://connections.${DUCKDNS_DOMAIN:-localhost}
-    image: olalie/tapmap:latest
-    container_name: tapmap
-    restart: unless-stopped
-    network_mode: host
-    pid: host
-    environment:
-    - TAPMAP_IN_DOCKER=1
-    - TAPMAP_PORT=8050
-    - TAPMAP_HOST=0.0.0.0
-    - TAPMAP_DATA_DIR=/data
-    volumes:
-    - ${TAPMAP_DATA:-../services-data/system/tapmap}:/data
-
   lantern:
     labels:
     - homepage.group=Infrastructure
     - homepage.name=Wake-on-LAN
     - homepage.icon=mdi-power
-    - homepage.href=https://wol.${DUCKDNS_DOMAIN:-localhost}
+    - homepage.href=https://wol.${LAB_DOMAIN:-localhost}
     image: lantern:local
     build:
       context: ./src/containers/LANtern
@@ -599,7 +594,7 @@ services:
   #   - homepage.group=Infrastructure
   #   - homepage.name=Network
   #   - homepage.icon=mdi-network
-  #   - homepage.href=https://network.${DUCKDNS_DOMAIN:-localhost}
+  #   - homepage.href=https://network.${LAB_DOMAIN:-localhost}
   #   - homepage.widget.type=netalertx
   #   - homepage.widget.url=http://netalertx:20211
   #   image: jokobsk/netalertx:latest
@@ -620,7 +615,7 @@ services:
   #   - homepage.group=Infrastructure
   #   - homepage.name=DockFlare
   #   - homepage.icon=mdi-cloud
-  #   - homepage.href=https://dockflare.${DUCKDNS_DOMAIN:-localhost}
+  #   - homepage.href=https://dockflare.${LAB_DOMAIN:-localhost}
   #   image: alplat/dockflare:stable
   #   container_name: dockflare
   #   restart: unless-stopped
@@ -675,6 +670,8 @@ networks:
   flat_lab_net:
     name: flat_lab_net
     external: true
+  flat_lab_public:
+    name: flat_lab_public
 
 volumes:
   kept-db: {}

@@ -10,7 +10,7 @@ internal static class SmartHomeServices
             .WithDefaultMode(LabMode.Off)
             .WithBindMount(settings.SmartHome.DataPath("CHANGEDETECTION_DATA", "../services-data/system/changedetection"), "/datastore")
             .WithLabPort(5000, "changedetection")
-            .WithHomepage("Infrastructure", "ChangeDetection", "mdi-monitor-dashboard", "Page change detector", $"https://watch.{settings.Shared.DuckDnsDomain}")
+            .WithHomepage("Infrastructure", "ChangeDetection", "mdi-monitor-dashboard", "Page change detector", $"https://watch.{settings.Shared.LabDomain}")
             .WithHomepageWidget("changedetectionio", "http://watch:5000", key: HomepageVar("CHANGEDETECTION_WIDGET_KEY"));
 
         _ = builder.AddContainer("nodered", "nodered/node-red", "latest")
@@ -18,14 +18,14 @@ internal static class SmartHomeServices
             .WithDefaultMode(LabMode.Off)
             .WithBindMount(settings.SmartHome.DataPath("NODERED_DATA", "../services-data/system/nodered"), "/data")
             .WithLabPort(1880, "nodered")
-            .WithHomepage("Household", "Flows", "mdi-sitemap", "Automation flows", $"https://flows.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Household", "Flows", "mdi-sitemap", "Automation flows", $"https://flows.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("ntfy", "binwiederhier/ntfy", "latest")
             .WithContainerName("notifications")
             .WithDefaultMode(LabMode.Manual)
             .WithArgs("serve")
             .WithEnvironment("TZ", settings.Shared.TimeZone)
-            .WithEnvironment("NTFY_BASE_URL", $"https://notifications.{settings.Shared.DuckDnsDomain}")
+            .WithEnvironment("NTFY_BASE_URL", $"https://notifications.{settings.Shared.LabDomain}")
             .WithEnvironment("NTFY_AUTH_DEFAULT_ACCESS", "read-write")
             .WithEnvironment("NTFY_ENABLE_LOGIN", "true")
             .WithEnvironment("NTFY_ENABLE_SIGNUP", "true")
@@ -34,7 +34,7 @@ internal static class SmartHomeServices
             .WithBindMount(settings.SmartHome.DataPath("NTFY_CACHE", "../services-data/system/ntfy/cache"), "/var/cache/ntfy")
             .WithConfigFile("configs/ntfy/server.yml", "/etc/ntfy/server.yml")
             .WithLabPort(80, "ntfy")
-            .WithHomepage("Infrastructure", "Notifications", "mdi-bell-ring", "Push notifications", href: $"https://notifications.{settings.Shared.DuckDnsDomain}")
+            .WithHomepage("Infrastructure", "Notifications", "mdi-bell-ring", "Push notifications", href: $"https://notifications.{settings.Shared.LabDomain}")
             .WithHomepageWidget("ntfy", "http://ntfy:80",
                 username: HomepageVar("NTFY_WIDGET_USERNAME"),
                 password: HomepageVar("NTFY_WIDGET_PASSWORD"))
@@ -54,7 +54,7 @@ internal static class SmartHomeServices
             .WithLabPort(8080, "worldmonitor")
             .WaitFor(dependencies.WorldmonitorRedisRest)
             .WaitFor(dependencies.WorldmonitorAisRelay)
-            .WithHomepage("Entertainment", "WorldMonitor", "mdi-earth-box", "Global intelligence dashboard", $"https://world.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Entertainment", "WorldMonitor", "mdi-earth-box", "Global intelligence dashboard", $"https://world.{settings.Shared.LabDomain}");
 
         _ = builder.AddContainer("nextcloud", "nextcloud", "stable")
             .WithContainerName("drive")
@@ -66,15 +66,15 @@ internal static class SmartHomeServices
             .WithEnvironment("REDIS_HOST", "nextcloud-redis")
             .WithEnvironment("NEXTCLOUD_ADMIN_USER", settings.SmartHome.Value("NEXTCLOUD_ADMIN_USER", "admin"))
             .WithEnvironment("NEXTCLOUD_ADMIN_PASSWORD", settings.Secret("NEXTCLOUD_ADMIN_PASSWORD"))
-            .WithEnvironment("NEXTCLOUD_TRUSTED_DOMAINS", $"drive.{settings.Shared.DuckDnsDomain}")
+            .WithEnvironment("NEXTCLOUD_TRUSTED_DOMAINS", $"drive.{settings.Shared.LabDomain}")
             .WithEnvironment("OVERWRITEPROTOCOL", "https")
-            .WithEnvironment("OVERWRITEHOST", $"drive.{settings.Shared.DuckDnsDomain}")
+            .WithEnvironment("OVERWRITEHOST", $"drive.{settings.Shared.LabDomain}")
             .WithEnvironment("TRUSTED_PROXIES", "caddy")
             .WithBindMount(settings.SmartHome.DataPath("NEXTCLOUD_DATA", "../services-data/system/nextcloud/html"), "/var/www/html")
             .WithLabPort(80, "nextcloud")
             .WaitFor(dependencies.NextcloudDb)
             .WaitFor(dependencies.NextcloudRedis)
-            .WithHomepage("Household", "Nextcloud", "si-nextcloud", "Files, calendar, contacts", $"https://drive.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Household", "Nextcloud", "si-nextcloud", "Files, calendar, contacts", $"https://drive.{settings.Shared.LabDomain}");
 
         _ = builder.AddDockerfile("house-planner", builder.RepoPath("src/containers/house-planner"))
             .WithContainerName("floorplan")
@@ -84,6 +84,6 @@ internal static class SmartHomeServices
             .WithEnvironment("HOUSE_DEMO", settings.SmartHome.Value("HOUSE_PLANNER_DEMO"))
             .WithBindMount(settings.SmartHome.DataPath("HOUSE_PLANNER_DATA", "../services-data/system/house-planner"), "/var/lib/house-planner")
             .WithLabPort(8080, "house-planner")
-            .WithHomepage("Household", "Floor plan", "mdi-home-floor-a", "House planner", $"https://floorplan.{settings.Shared.DuckDnsDomain}");
+            .WithHomepage("Household", "Floor plan", "mdi-home-floor-a", "House planner", $"https://floorplan.{settings.Shared.LabDomain}");
     }
 }
