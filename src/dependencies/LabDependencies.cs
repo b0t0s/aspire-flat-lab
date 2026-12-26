@@ -23,7 +23,6 @@ internal sealed partial class LabDependencies(IDistributedApplicationBuilder bui
     }
 
     private const string PgIsReady = "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB";
-    private const string MariaDbReady = "/usr/local/bin/healthcheck.sh --su-mysql --connect --innodb_initialized";
 
     private IResourceBuilder<ContainerResource> Add(string name, string image, string tag)
     {
@@ -48,19 +47,6 @@ internal sealed partial class LabDependencies(IDistributedApplicationBuilder bui
             container = container.WithEnvironment("PGDATA", dataTarget);
         }
         return container;
-    }
-
-    private IResourceBuilder<ContainerResource> MariaDb(string name, string tag, string database, string user, string passwordKey, string dataPath)
-    {
-        return Add(name, "mariadb", tag)
-            .WithEnvironment("MARIADB_DATABASE", database)
-            .WithEnvironment("MARIADB_USER", user)
-            .WithEnvironment("MARIADB_PASSWORD", settings.Secret(passwordKey))
-            .WithEnvironment("MARIADB_RANDOM_ROOT_PASSWORD", "true")
-            .WithBindMount(dataPath, "/var/lib/mysql")
-            .WithArgs("--innodb-buffer-pool-size=64M", "--performance-schema=OFF")
-            .WithLab(lab => lab.Memory = "256m")
-            .WithHealthcheck(MariaDbReady, startPeriod: "30s");
     }
 
     private IResourceBuilder<ContainerResource> Redis(string name, string? dataPath = null)
